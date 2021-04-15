@@ -18,16 +18,6 @@ module.exports = {
             {
                 test: /\.css$/,   // 正则表达式，表示.css后缀的文件
                 use: ['style-loader', 'css-loader']   // 针对css文件使用的loader，注意有先后顺序，数组项越靠后越先执行
-            },
-            {
-                test: /\.(png|jpg|gif|svg|webp)$/,
-                use: {
-                    loader: 'file-loader',
-                    options: {
-                        name: 'images/[name].[ext]'
-                    }
-                },
-
             }
         ]
     },
