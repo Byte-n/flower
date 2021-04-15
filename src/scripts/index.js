@@ -1,7 +1,9 @@
 import BezierCurveFlower from './BezierCurveFlower'
 
 $(function () {
-    let t = new BezierCurveFlower();
+    let t = new BezierCurveFlower({
+        dynamic: true
+    });
     t.create();
 })
 

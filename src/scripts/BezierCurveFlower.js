@@ -164,8 +164,8 @@ class BezierCurve {
 class BezierCurveFlower {
     /**
      * 创建花
-     * @param canvas{null|string|Element}  画板
      * @param config{null}     配置参数
+     * @param config.canvas{null|string|Element}  画板
      * @param config.x{number} X坐标
      * @param config.y{number} Y坐标
      * @param config.xr{number} 花瓣X轴方向的偏移量
@@ -173,12 +173,13 @@ class BezierCurveFlower {
      * @param config.speed{number} 花瓣动态过渡的时候的点到点的步进量
      * @param config.c{number} 花瓣动态过渡的时候的点到点的最小距离
      * @param config.petalsCount{number} 花瓣数量
+     * @param config.dynamic{boolean} 是否是动态的
      * }}
      */
-    constructor(canvas = null, config = null) {
+    constructor(config = null) {
         this.box = document.body;
-        if (canvas) {
-            this.canvas = $(canvas)[0];
+        if (config && config.canvas) {
+            this.canvas = $(config.canvas)[0];
         } else {
             this.canvas = $('<canvas></canvas>').css({
                 position: 'absolute',
@@ -201,7 +202,8 @@ class BezierCurveFlower {
             y: 0,
             speed: 0.5,
             c: 0.5,
-            petalsCount: 10 // 花瓣数量
+            petalsCount: 10, // 花瓣数量
+            dynamic: true
         }
         this.config.x = (this.canvas.width) / 2;
         this.config.y = (this.canvas.height) / 2;
@@ -242,12 +244,16 @@ class BezierCurveFlower {
             this.drawFill(this.petals[i][0], this.petals[i][1])
         }
         GeometryTools.strokeByPointers(this.ctx, "rgba(255,255,255,0.3)", this.circlePointers);
-        window.requestAnimationFrame(this.create.bind(this));
+        if (this.config.dynamic === true) {
+            window.requestAnimationFrame(this.create.bind(this));
+        }
     }
 
     drawFill(b1, b2) {
-        b1.refresh(true);
-        b2.refresh(true);
+        if (this.config.dynamic === true) {
+            b1.refresh(true);
+            b2.refresh(true);
+        }
         this.ctx.beginPath();
         this.ctx.strokeStyle = "#ececec";
 
