@@ -153,29 +153,42 @@ export const GeometryTools = {
         return arr;
     },
     /**
-     * 根据点坐标集描边
+     * 根据点坐标集描边\填充
      * @param ctx 画板
      * @param color{string} 颜色
      * @param pointers{{x: number, y: number}[]}  点集合
+     * @param m{'stroke'|'fill'|'fill-stroke'}
      */
-    strokeByPointers(ctx, color, pointers) {
-        // ctx.save();
+    drawByPointers(ctx, color, pointers, m = 'stroke') {
+        ctx.save();
         ctx.beginPath();
         ctx.strokeStyle = color
+        ctx.fillStyle = color
         // 根据点，绘任意形状
         const len = pointers.length;
         ctx.moveTo(pointers[len - 1].x, pointers[len - 1].y);
         ctx.lineTo(pointers[0].x, pointers[0].y);
         for (let i = 1; i < len; i++) {
-            ctx.moveTo(pointers[i - 1].x, pointers[i - 1].y);
             ctx.lineTo(pointers[i].x, pointers[i].y);
             // if (debug) {
             //     ctx.lineTo(0, pointers[i].y)
             // }
         }
         ctx.closePath();
-        ctx.stroke();
+        ctx.fill();
+        if (m === 'stroke') {
+            ctx.stroke();
+        }
+        if (m === 'fill') {
+            ctx.fill();
+        }
+        if (m === 'fill-stroke') {
+            ctx.fill();
+            ctx.stroke();
+        }
+
     },
+
 
     /**
      * 获取targetPointer 相对于centerPointer 旋转  angle 弧度以后的位置坐标

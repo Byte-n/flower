@@ -243,7 +243,7 @@ class BezierCurveFlower {
         for (let i = 0; i < this.petals.length; i++) {
             this.drawFill(this.petals[i][0], this.petals[i][1])
         }
-        GeometryTools.strokeByPointers(this.ctx, "rgba(255,255,255,0.3)", this.circlePointers);
+        GeometryTools.drawByPointers(this.ctx, "rgba(255,255,255,0.3)", this.circlePointers,'stroke');
         if (this.config.dynamic === true) {
             window.requestAnimationFrame(this.create.bind(this));
         }
