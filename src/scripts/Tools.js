@@ -175,7 +175,6 @@ export const GeometryTools = {
             // }
         }
         ctx.closePath();
-        ctx.fill();
         if (m === 'stroke') {
             ctx.stroke();
         }
