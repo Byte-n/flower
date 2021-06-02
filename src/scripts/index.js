@@ -4,7 +4,7 @@ $(function () {
   let t = new BezierCurveFlower({
     r: 520,
     dynamic: true,
-    fixedEndpoint: true,
+    fixedEndpoint: false,
     bg: {
       enabled: true,
       mode: 'stroke',

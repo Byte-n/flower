@@ -324,10 +324,10 @@ class BezierCurveFlower {
       },
       filigree: {
         enabled: true,
-        amount: 152,
-        color1: 'rgba(252,182,27,0.1)',
-        color2: 'rgba(252,182,27,0.67)',
-        color3: 'rgba(252,202,33,0.61)'
+        amount: 230,
+        color1: 'rgba(249,245,154,0.3)',
+        color2: 'rgba(241,236,138,0.9)',
+        color3: 'rgba(248,182,103,0.8)'
       }
     }
     this.config.x = (this.canvas.width) / 2;
@@ -394,7 +394,7 @@ class BezierCurveFlower {
       this.config.x, this.config.y, this.config.r * 2
     );
     f.addColorStop(0, 'rgba(253,223,223,1)');
-    f.addColorStop(0.7, '#f59a9a');
+    f.addColorStop(0.8, '#f59a9a');
     this.ctx.fillStyle = f;
 
     // 绘制花瓣
@@ -419,13 +419,13 @@ class BezierCurveFlower {
     // 渐变花丝填充
     let f = this.ctx.createRadialGradient(
       this.config.x, this.config.y, 0,
-      this.config.x, this.config.y, this.config.r / 1.5
+      this.config.x, this.config.y, this.config.r / 2.5
     );
     f.addColorStop(0, this.config.filigree.color1);
     f.addColorStop(0.9, this.config.filigree.color2);
     this.ctx.strokeStyle = f
     // 设置线条的宽度
-    this.ctx.lineWidth = 2.3
+    this.ctx.lineWidth = 1
     // 绘制花丝
     for (let i = 0; i < this.filigrees.length; i++) {
       let b1 = this.filigrees[i];
