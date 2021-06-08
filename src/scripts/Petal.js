@@ -1,4 +1,5 @@
 import BezierCurve from "./BezierCurve";
+import {GeometryTools} from "./Tools";
 
 /**
  * 花瓣
@@ -62,6 +63,24 @@ class Petal {
     ctx.fill();
     ctx.stroke();
 
+    let c1CenterP = GeometryTools.midpoint(b1.controlPoint1, b2.controlPoint1);
+    let cp1 = GeometryTools.midpoint(b1.controlPoint1, b1.controlPoint2);
+    let cp2 = GeometryTools.midpoint(b2.controlPoint1, b2.controlPoint2)
+    let cp = GeometryTools.midpoint(cp1, cp2)
+
+    let p1 = cp
+    let p2 = GeometryTools.midpoint(cp1,cp)
+    let p3 = GeometryTools.midpoint(cp,cp2)
+    ctx.beginPath();
+    ctx.moveTo(b1.beginPointer.x, b1.beginPointer.y)
+    ctx.quadraticCurveTo(c1CenterP.x, c1CenterP.y, p1.x, p1.y)
+    ctx.moveTo(b1.beginPointer.x, b1.beginPointer.y)
+    ctx.quadraticCurveTo(c1CenterP.x, c1CenterP.y, p2.x, p2.y)
+    ctx.moveTo(b1.beginPointer.x, b1.beginPointer.y)
+    ctx.quadraticCurveTo(c1CenterP.x, c1CenterP.y, p3.x, p3.y)
+    ctx.stroke()
+
+
     if (this.config.dynamic === true) {
       let ep = b1.endPointer;
       if (!this.config.fixedEndpoint) {
@@ -72,4 +91,5 @@ class Petal {
     }
   }
 }
-export default  Petal
+
+export default Petal

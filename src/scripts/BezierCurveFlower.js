@@ -6,6 +6,9 @@ import Leaf from "./Leaf";
 class BezierCurveFlower {
   /**
    * 创建花
+   *
+   * 如果key对应的参数是一个对象，则需要传入该对象的全部参数。因为覆盖默认值使用的是Object.assign
+   *
    * @param config-{null}     配置参数
    * @param config.canvas-{null|string|Element}  画板
    * @param config.x{number} X坐标
@@ -13,12 +16,35 @@ class BezierCurveFlower {
    * @param config.r-{number} 半径
    * @param config.speed-{number} 花瓣动态过渡的时候的点到点的步进量
    * @param config.c-{number} 花瓣动态过渡的时候的点到点的最小距离
-   * @param config.petalCount-{number} 花瓣数量
    * @param config.dynamic-{boolean} 是否是动态的
-   * @param config.fixedEndpoint-{boolean} 动态->是否固定终点（不固定更符合现实语义）
-   * @param config.bg.enabled-{boolean} 是否显示背景
-   * @param config.bg.color-{string} 背景颜色
-   * @param config.bg.mode-{'stroke'|'fill'|'fill-stroke'} 背景样式
+   *
+   * @param config{{
+   *   r: number,
+   *   x: number,
+   *   y:number,
+   *   speed: number,
+   *   c: number,
+   *   dynamic: boolean,
+   *   fixedEndpoint: boolean,
+   *   bg: {
+   *     enabled: boolean,
+   *     color: string,
+   *     mode: 'stroke'|'fill'|'fill-stroke'
+   *   },
+   *   filigree: {
+   *     enabled: boolean,
+   *     amount: number
+   *   },
+   *   petal: {
+   *     enabled: boolean,
+   *     amount: number,
+   *   },
+   *   leaf: {
+   *     enabled: boolean,
+   *     amount: number,
+   *   }
+   *
+   * }}
    */
   constructor(config) {
     this.box = document.body;
@@ -38,27 +64,30 @@ class BezierCurveFlower {
 
     this.ctx = this.canvas.getContext('2d');
 
-
     this.config = {
       r: 100,
       x: 0,
       y: 0,
       speed: 0.5,
       c: 0.5,
-      petalCount: 10, // 花瓣数量
       dynamic: true,
       fixedEndpoint: false,
       bg: {
-        enabled: true,
+        enabled: false,
         color: "rgba(255,255,255,0.3)",
-        mode: 'stroke'
+        mode: 'fill-stroke'
       },
       filigree: {
         enabled: true,
-        amount: 520,
-        color1: 'rgba(249,245,154,0.3)',
-        color2: 'rgba(241,236,138,0.9)',
-        color3: 'rgba(248,182,103,0.8)'
+        amount: 520
+      },
+      petal:{
+        enabled: true,
+        amount: 10
+      },
+      leaf: {
+        enabled: true,
+        amount: 15
       }
     }
     this.config.x = (this.canvas.width) / 2;
@@ -72,8 +101,8 @@ class BezierCurveFlower {
     this.leafR = this.config.r * 2;
     this.filigreeR = this.config.r * 0.75;
     // 获取圆上的点
-    this.petalEndPointers = GeometryTools.Circle.pointers(this.config.x, this.config.y, this.petalR, this.config.petalCount);
-    this.leafPointers = GeometryTools.Circle.pointers(this.config.x, this.config.y, this.leafR, this.config.petalCount * 2);
+    this.petalEndPointers = GeometryTools.Circle.pointers(this.config.x, this.config.y, this.petalR, this.config.petal.amount);
+    this.leafPointers = GeometryTools.Circle.pointers(this.config.x, this.config.y, this.leafR, this.config.leaf.amount);
 
     this.petals = [];
     this.leafs = [];
@@ -123,30 +152,37 @@ class BezierCurveFlower {
       ...this.config.filigree
     })
 
+    // this.config.filigree.enabled = false;
     // this.petals.length = 0;
-    // this.leafs.length = 2
+    // this.leafs.length = 0
   }
 
   draw() {
     this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
-    this.ctx.lineWidth = 0.5
+
 
     // 背景
     if (this.config.bg.enabled) {
-      GeometryTools.drawByPointers(this.ctx, this.config.bg.color, this.petalEndPointers, this.config.bg.mode);
+      console.log(this.leafPointers)
+      this.ctx.lineWidth = 1
+      // 有问题！ this.config.bg.mode
+      console.log(
+        this.config.bg.mode
+      )
+      GeometryTools.drawByPointers(this.ctx, this.config.bg.color, this.leafPointers, this.config.bg.mode);
     }
-
 
     // 花瓣渐变填充
     let f = this.ctx.createRadialGradient(
       this.config.x, this.config.y, 0,
       this.config.x, this.config.y, this.config.r * 2
     );
-    f.addColorStop(0, 'rgba(159,202,61,0.69)');
+    f.addColorStop(0, 'rgba(159,202,61,0.9)');
     f.addColorStop(0.5, '#57b601');
     f.addColorStop(0.9, '#459200');
     this.ctx.fillStyle = f;
     this.ctx.strokeStyle = "#2e7900";
+    this.ctx.lineWidth = 0.1
 
 
     // 绘制叶子
@@ -164,15 +200,26 @@ class BezierCurveFlower {
     f.addColorStop(0.7, 'rgb(250,97,97)');
     this.ctx.fillStyle = f;
     this.ctx.strokeStyle = "#ececec";
+    this.ctx.lineWidth = 0.5
 
     // 绘制花瓣
     for (let i = 0; i < this.petals.length; i++) {
       this.petals[i].draw(this.ctx)
     }
 
+    // 渐变花丝填充
+     f = this.ctx.createRadialGradient(
+      this.config.x, this.config.y, 0,
+      this.config.x, this.config.y, this.config.r / 2.5
+    );
+    f.addColorStop(0, 'rgba(249,245,154,0.3)');
+    f.addColorStop(0.9, 'rgba(241,230,112,0.9)');
+    this.ctx.strokeStyle = f
+    // 设置线条的宽度
+    this.ctx.lineWidth = 1
     // 绘制花丝
     if (this.config.filigree.enabled) {
-      this.filigree.draw(this.ctx)
+      this.filigree.draw(this.ctx,'rgba(248,182,103,0.8)')
     }
 
     // Test

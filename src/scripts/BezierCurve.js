@@ -37,16 +37,16 @@ class BezierCurve {
       endPointer: null,
       speed: 0.5,
       c: 0.5,
-      randomControlPointer1 (bc) {
+      randomControlPointer1(bc) {
         return {
           x: bc.beginPointer.x + Math.random() * (bc.xr * 1.25),
-          y: bc.beginPointer.y + bc.yr * (0.2 + Math.random() * 0.2)
+          y: bc.beginPointer.y + bc.yr * (0.1 + Math.random() * 0.15)
         }
       },
       randomControlPointer2(bc) {
         return {
-          x: bc.beginPointer.x + bc.xr + Math.random() * (bc.xr * 0.75),
-          y: bc.beginPointer.y + bc.yr * (0.6 + Math.random() * 0.20)
+          x: bc.beginPointer.x + bc.xr + bc.xr * 0.55 + (bc.xr * 0.2) * Math.random(),
+          y: bc.beginPointer.y + bc.yr * (0.6 + Math.random() * 0.2)
         }
       },
       randomEndPointer(bc) {
@@ -66,7 +66,7 @@ class BezierCurve {
       })
     }
 
-    this.endPointers = GeometryTools.Circle.pointers(this.endPointer.x, this.endPointer.y, this.xr / 3, 10);
+    this.endPointers = GeometryTools.Circle.pointers(this.endPointer.x, this.endPointer.y, this.xr / 9, 10);
 
     this.randomControlPointer1 = this.config.randomControlPointer1
     this.randomControlPointer2 = this.config.randomControlPointer2
@@ -207,7 +207,7 @@ class BezierCurve {
    * 绘制路径
    * @param ctx
    */
-  drawPath(ctx){
+  drawPath(ctx) {
     // 起点
     ctx.moveTo(this.beginPointer.x, this.beginPointer.y);
     ctx.bezierCurveTo(

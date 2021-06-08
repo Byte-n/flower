@@ -55,13 +55,7 @@ module.exports = {
                     return new CleanCSS({level: 1}).minify(content).styles;
                 }
             }
-        ]),
-        //静态文件处理
-        new CopyWebpackPlugin([
-            {
-                from: __dirname + '/src/img',
-                to: 'img'
-            }
         ])
     ]
 };
+

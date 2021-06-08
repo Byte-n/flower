@@ -12,10 +12,7 @@ class Filigree {
    *   r: number,
    *   amount: number,
    *   speed: number,
-   *   c: number,
-   *   color1: string,
-   *   color2: string,
-   *   color3: string
+   *   c: number
    * }}
    */
   constructor(config) {
@@ -36,22 +33,15 @@ class Filigree {
         })
       )
     }
+
+    // this.filigrees.length = 1
+    // document.body.style.background = '#000'
   }
 
 
-  draw(ctx) {
+  draw(ctx,color) {
     ctx.beginPath();
 
-    // 渐变花丝填充
-    let f = ctx.createRadialGradient(
-      this.config.beginPointer.x, this.config.beginPointer.y, 0,
-      this.config.beginPointer.x, this.config.beginPointer.y, this.config.r / 2.5
-    );
-    f.addColorStop(0, this.config.color1);
-    f.addColorStop(0.9, this.config.color2);
-    ctx.strokeStyle = f
-    // 设置线条的宽度
-    ctx.lineWidth = 1
     // 绘制花丝
     for (let i = 0; i < this.filigrees.length; i++) {
       let b1 = this.filigrees[i];
@@ -69,11 +59,15 @@ class Filigree {
 
     // 绘制圆
     ctx.beginPath();
-    ctx.fillStyle = this.config.color3
+    ctx.fillStyle = color
     for (let i = 0; i < this.filigrees.length; i++) {
       let b1 = this.filigrees[i];
       ctx.moveTo(b1.endPointer.x, b1.endPointer.y);
-      ctx.arc(b1.endPointer.x, b1.endPointer.y, 2, 0, Math.PI * 2);
+      ctx.ellipse(
+        b1.endPointer.x, b1.endPointer.y,
+        this.config.r / 70, this.config.r / 40,
+        GeometryTools.getAngle(b1.beginPointer, b1.endPointer),
+        0, Math.PI * 2);
     }
     ctx.closePath();
     ctx.fill()

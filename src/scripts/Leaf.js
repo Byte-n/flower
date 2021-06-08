@@ -34,7 +34,7 @@ class Leaf  {
     this.randomControlPointer2 = function (bc) {
       return {
         x: bc.beginPointer.x + bc.xr + Math.random() * (bc.xr * 0.75),
-        y: bc.beginPointer.y + bc.yr * (0.3 + Math.random() * 0.1)
+        y: bc.beginPointer.y + bc.yr * (0.45 + Math.random() * 0.1)
       }
     }
     this.randomEndPointer = function (bc) {

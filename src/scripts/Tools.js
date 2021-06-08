@@ -265,7 +265,7 @@ export const GeometryTools = {
    */
   drawByPointers(ctx, color, pointers, m = 'stroke',beginPath = true) {
     if (beginPath === true){
-      // ctx.save();
+      ctx.save();
       ctx.beginPath();
     }
     // 根据点，绘任意形状
@@ -298,6 +298,7 @@ export const GeometryTools = {
       }
       ctx.closePath();
       ctx.fill();
+      // alert(1)
       ctx.stroke();
     }
 
