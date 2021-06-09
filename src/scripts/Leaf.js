@@ -1,7 +1,7 @@
 import BezierCurve from "./BezierCurve";
 import {GeometryTools} from "./Tools";
 
-class Leaf  {
+class Leaf {
 
   /**
    * @param config{{
@@ -27,14 +27,14 @@ class Leaf  {
     };
     this.randomControlPointer1 = function (bc) {
       return {
-        x: bc.beginPointer.x + Math.random() * (bc.xr * 1.25),
-        y: bc.beginPointer.y + bc.yr * (0.05 + Math.random() * 0.1)
+        x: bc.beginPointer.x + bc.xr * 0.2 + Math.random() * (bc.xr * 0.45),
+        y: bc.beginPointer.y + bc.yr * 0.01 + bc.yr * (Math.random() * 0.1)
       }
     }
     this.randomControlPointer2 = function (bc) {
       return {
-        x: bc.beginPointer.x + bc.xr + Math.random() * (bc.xr * 0.75),
-        y: bc.beginPointer.y + bc.yr * (0.45 + Math.random() * 0.1)
+        x: bc.beginPointer.x + bc.xr * 1.4 + Math.random() * (bc.xr * 0.45),
+        y: bc.beginPointer.y + bc.yr * 0.45 + bc.yr * (Math.random() * 0.1)
       }
     }
     this.randomEndPointer = function (bc) {
@@ -52,7 +52,8 @@ class Leaf  {
         c: config.c,
         randomEndPointer: this.randomEndPointer,
         randomControlPointer1: this.randomControlPointer1,
-        randomControlPointer2: this.randomControlPointer2
+        randomControlPointer2: this.randomControlPointer2,
+        debug: true
       }),
       new BezierCurve({
         beginPointer: config.beginPointer,
@@ -63,7 +64,8 @@ class Leaf  {
         c: config.c,
         randomEndPointer: this.randomEndPointer,
         randomControlPointer1: this.randomControlPointer1,
-        randomControlPointer2: this.randomControlPointer2
+        randomControlPointer2: this.randomControlPointer2,
+        debug: true
       })
     ]
 
@@ -87,31 +89,30 @@ class Leaf  {
     // 路径数组
     let ps = []
     // 贝塞尔曲线1
-    let ps1 = GeometryTools.Bezier.getBezierPoints(20,
-      this.bezierCurves[0].beginPointer, this.bezierCurves[0].controlPoint1,
-      this.bezierCurves[0].controlPoint2, this.bezierCurves[0].endPointer)
+    let ps1 = GeometryTools.Bezier.pointers(20,[this.bezierCurves[0].beginPointer, this.bezierCurves[0].controlPoint1,
+      this.bezierCurves[0].controlPoint2, this.bezierCurves[0].endPointer])
     // 贝塞尔曲线2
-    let ps2 = GeometryTools.Bezier.getBezierPoints(20,
+    let ps2 = GeometryTools.Bezier.pointers(20,[
       this.bezierCurves[1].beginPointer, this.bezierCurves[1].controlPoint1,
-      this.bezierCurves[1].controlPoint2, this.bezierCurves[1].endPointer)
+      this.bezierCurves[1].controlPoint2, this.bezierCurves[1].endPointer])
 
     // 贝塞尔曲线3 中间那条
-    let ps3 = GeometryTools.Bezier.getBezierPoints(40, this.bezierCurves[1].beginPointer, c1, c2, this.bezierCurves[1].endPointer);
+    let ps3 = GeometryTools.Bezier.pointers(40,[ this.bezierCurves[1].beginPointer, c1, c2, this.bezierCurves[1].endPointer]);
 
     ps.push(...ps1, ...ps2.reverse(), ...ps3, ...ps3.reverse())
-    GeometryTools.drawByPointers(ctx, null, ps, '')
+    GeometryTools.drawByPointers({ctx: ctx, color: null, pointers: ps, mode: ''})
     ps2.reverse();
     ps3.reverse();
 
-    for (let i = 1; i < ps1.length - 1; i+=4) {
+    for (let i = 1; i < ps1.length - 1; i += 4) {
       ctx.lineTo(ps1[i].x, ps1[i].y)
-      ctx.moveTo(ps3[i*2].x, ps3[i*2].y);
+      ctx.moveTo(ps3[i * 2].x, ps3[i * 2].y);
     }
     ctx.moveTo(ps3[4].x, ps3[4].y);
-    for (let i = 4 ; i < ps2.length - 1;  i+=4) {
+    for (let i = 4; i < ps2.length - 1; i += 4) {
       ctx.lineTo(ps2[i].x, ps2[i].y)
       ctx.moveTo(
-        ps3[i*2 + 1].x, ps3[i*2 + 1].y
+        ps3[i * 2 + 1].x, ps3[i * 2 + 1].y
       );
     }
     ctx.closePath();
@@ -126,6 +127,8 @@ class Leaf  {
       b1.refresh(ctx, true, false, ep);
       b2.refresh(ctx, true, false, ep);
     }
+
+    // this.bezierCurves[0].drawDebug(ctx)
   }
 }
 

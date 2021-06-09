@@ -73,7 +73,7 @@ class BezierCurveFlower {
       dynamic: true,
       fixedEndpoint: false,
       bg: {
-        enabled: false,
+        enabled: true,
         color: "rgba(255,255,255,0.3)",
         mode: 'fill-stroke'
       },
@@ -81,7 +81,7 @@ class BezierCurveFlower {
         enabled: true,
         amount: 520
       },
-      petal:{
+      petal: {
         enabled: true,
         amount: 10
       },
@@ -125,14 +125,14 @@ class BezierCurveFlower {
     }
     // 创建叶子
     len = this.leafPointers.length;
-    for (let i = 1; i < len + 1; i+=1) {
+    for (let i = 0; i < len ; i += 1) {
       this.leafs.push(new Leaf({
         beginPointer: {
           x: this.config.x,
           y: this.config.y
         },
         r: this.leafR / 2,
-        endPointer: this.leafPointers[len - i],
+        endPointer: this.leafPointers[len - 1 - i],
         speed: this.config.speed,
         c: this.config.c,
         dynamic: this.config.dynamic,
@@ -152,9 +152,11 @@ class BezierCurveFlower {
       ...this.config.filigree
     })
 
+    // this.config.bg.enabled = false;
+    // this.config.petal.enabled = false;
     // this.config.filigree.enabled = false;
     // this.petals.length = 0;
-    // this.leafs.length = 0
+    // this.leafs.length = 1
   }
 
   draw() {
@@ -163,65 +165,72 @@ class BezierCurveFlower {
 
     // 背景
     if (this.config.bg.enabled) {
-      console.log(this.leafPointers)
       this.ctx.lineWidth = 1
-      // 有问题！ this.config.bg.mode
-      console.log(
-        this.config.bg.mode
-      )
-      GeometryTools.drawByPointers(this.ctx, this.config.bg.color, this.leafPointers, this.config.bg.mode);
+      GeometryTools.drawByPointers(
+        {
+          ctx: this.ctx,
+          color: this.config.bg.color,
+          pointers: this.leafPointers,
+          mode: this.config.bg.mode
+        });
+    }
+    let f;
+    if (this.config.leaf.enabled) {
+      f = this.ctx.createRadialGradient(
+        this.config.x, this.config.y, 0,
+        this.config.x, this.config.y, this.config.r * 2
+      );
+      f.addColorStop(0, 'rgba(159,202,61,0.9)');
+      f.addColorStop(0.5, '#57b601');
+      f.addColorStop(0.9, '#459200');
+      this.ctx.fillStyle = f;
+      this.ctx.strokeStyle = "#266600";
+      this.ctx.lineWidth = 0.2
+
+
+      // 绘制叶子
+      for (let i = 0; i < this.leafs.length; i++) {
+        this.leafs[i].draw(this.ctx)
+      }
     }
 
-    // 花瓣渐变填充
-    let f = this.ctx.createRadialGradient(
-      this.config.x, this.config.y, 0,
-      this.config.x, this.config.y, this.config.r * 2
-    );
-    f.addColorStop(0, 'rgba(159,202,61,0.9)');
-    f.addColorStop(0.5, '#57b601');
-    f.addColorStop(0.9, '#459200');
-    this.ctx.fillStyle = f;
-    this.ctx.strokeStyle = "#2e7900";
-    this.ctx.lineWidth = 0.1
 
+    if (this.config.petal.enabled) {
+      // 花瓣渐变填充
+      f = this.ctx.createRadialGradient(
+        this.config.x, this.config.y, 0,
+        this.config.x, this.config.y, this.config.r * 2
+      );
+      f.addColorStop(0, 'rgba(248,182,182,0.99)');
+      f.addColorStop(0.5, 'rgb(248,107,107)');
+      f.addColorStop(0.7, 'rgb(250,97,97)');
+      this.ctx.fillStyle = f;
+      this.ctx.strokeStyle = "#ececec";
+      this.ctx.lineWidth = 0.5
 
-    // 绘制叶子
-    for (let i = 0; i < this.leafs.length; i++) {
-      this.leafs[i].draw(this.ctx)
+      // 绘制花瓣
+      for (let i = 0; i < this.petals.length; i++) {
+        this.petals[i].draw(this.ctx)
+      }
     }
 
-    // 花瓣渐变填充
-    f = this.ctx.createRadialGradient(
-      this.config.x, this.config.y, 0,
-      this.config.x, this.config.y, this.config.r * 2
-    );
-    f.addColorStop(0, 'rgba(248,182,182,0.99)');
-    f.addColorStop(0.5, 'rgb(248,107,107)');
-    f.addColorStop(0.7, 'rgb(250,97,97)');
-    this.ctx.fillStyle = f;
-    this.ctx.strokeStyle = "#ececec";
-    this.ctx.lineWidth = 0.5
-
-    // 绘制花瓣
-    for (let i = 0; i < this.petals.length; i++) {
-      this.petals[i].draw(this.ctx)
-    }
-
-    // 渐变花丝填充
-     f = this.ctx.createRadialGradient(
-      this.config.x, this.config.y, 0,
-      this.config.x, this.config.y, this.config.r / 2.5
-    );
-    f.addColorStop(0, 'rgba(249,245,154,0.3)');
-    f.addColorStop(0.9, 'rgba(241,230,112,0.9)');
-    this.ctx.strokeStyle = f
-    // 设置线条的宽度
-    this.ctx.lineWidth = 1
-    // 绘制花丝
     if (this.config.filigree.enabled) {
-      this.filigree.draw(this.ctx,'rgba(248,182,103,0.8)')
-    }
+      // 渐变花丝填充
+      f = this.ctx.createRadialGradient(
+        this.config.x, this.config.y, 0,
+        this.config.x, this.config.y, this.config.r / 2.5
+      );
+      f.addColorStop(0, 'rgba(249,245,154,0.3)');
+      f.addColorStop(0.9, 'rgba(241,230,112,0.9)');
+      this.ctx.strokeStyle = f
+      // 设置线条的宽度
+      this.ctx.lineWidth = 1
+      // 绘制花丝
+      if (this.config.filigree.enabled) {
+        this.filigree.draw(this.ctx, 'rgba(248,182,103,0.8)')
+      }
 
+    }
     // Test
 
 

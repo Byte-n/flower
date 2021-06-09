@@ -1,109 +1,85 @@
+// noinspection DuplicatedCode
+
+export const MathTools = {
+  /**
+   * 递归阶乘
+   * @param num
+   * @return {number}
+   */
+  factorial(num) {
+    if (num <= 1) {
+      return 1;
+    } else {
+      // 循环替代回调
+      let sum = 1;
+      while (num > 1) {
+        sum *= num
+        num--;
+      }
+      return sum
+      // return num * this.factorial(num - 1);
+    }
+  }
+}
 export const GeometryTools = {
   /**
    * @desc 贝塞尔曲线算法，包含了3阶贝塞尔
    */
-  Bezier: new (class Bezier {
+  Bezier: {
     /**
-     * @desc 获取点，这里可以设置点的个数
-     * @param {number} num 点个数
-     * @param {{x:number,y:number}} p1 点坐标
-     * @param {{x:number,y:number}} p2 点坐标
-     * @param {{x:number,y:number}} p3 点坐标
-     * @param {{x:number,y:number}} p4 点坐标
-     * 如果参数是 num, p1, p2 为一阶贝塞尔
-     * 如果参数是 num, p1, c1, p2 为二阶贝塞尔
-     * 如果参数是 num, p1, c1, c2, p2 为三阶贝塞尔
+     * 获取贝塞尔曲线点坐标
+     * @param amount 坐标点的个数
+     * @param pointers  控制点
+     * @return {Array<{x:number,y:number}>}
      */
-    getBezierPoints(num = 100, p1, p2, p3, p4) {
-      let func = () => {
-      };
-      const points = [];
-      if (!p3 && !p4) {
-        func = this.oneBezier;
-      } else if (p3 && !p4) {
-        func = this.twoBezier;
-      } else if (p3 && p4) {
-        func = this.threeBezier;
+    pointers(amount, pointers) {
+      if (!pointers instanceof Array) {
+        return [];
       }
-      for (let i = 0; i < num; i++) {
-        points.push(func(i / num, p1, p2, p3, p4));
+      if (pointers.length === 1) {
+        return pointers;
       }
-      if (p4) {
-        points.push(p4);
-      } else if (p3) {
-        points.push(p3);
+      amount = amount - 1;
+      let arr = [];
+      let speed = 1 / amount;
+      for (let i = 0; i < 1; i += speed) {
+        arr.push(this._bezier(i, pointers))
       }
-      return points;
+      //将终点加入
+      arr.push(pointers[pointers.length - 1])
+
+      return arr
+    },
+    _bezier(t, pointers) {
+      let x = 0;
+      let y = 0;
+      // let pointers = pointers;
+      let n = pointers.length - 1;
+      pointers.forEach(function (item, index) {
+        if (!index) {
+          x += item.x * Math.pow((1 - t), n - index) * Math.pow(t, index)
+          y += item.y * Math.pow((1 - t), n - index) * Math.pow(t, index)
+        } else {
+          x += MathTools.factorial(n) / MathTools.factorial(index) / MathTools.factorial(n - index) * item.x * Math.pow((1 - t), n - index) * Math.pow(t, index)
+          y += MathTools.factorial(n) / MathTools.factorial(index) / MathTools.factorial(n - index) * item.y * Math.pow((1 - t), n - index) * Math.pow(t, index)
+        }
+      })
+      return {
+        x: x,
+        y: y
+      }
     }
 
-    /**
-     * @desc 一阶贝塞尔
-     * @param {number} t 当前百分比
-     * @param {{x:number,y:number}} p1 起点坐标
-     * @param {{x:number,y:number}} p2 终点坐标
-     */
-    oneBezier(t, p1, p2) {
-      const x1 = p1.x;
-      const y1 = p1.y;
-      const x2 = p2.x;
-      const y2 = p2.y;
-      let x = x1 + (x2 - x1) * t;
-      let y = y1 + (y2 - y1) * t;
-      return {x, y};
-    }
+  },
 
-    /**
-     * @desc 二阶贝塞尔
-     * @param {number} t 当前百分比
-     * @param {{x:number,y:number}} p1 起点坐标
-     * @param {{x:number,y:number}} p2 终点坐标
-     * @param {{x:number,y:number}} cp 控制点
-     */
-    twoBezier(t, p1, cp, p2) {
-      const x1 = p1.x;
-      const y1 = p1.y;
-      const x2 = p2.x;
-      const y2 = p2.y;
-      const cx = cp.x;
-      const cy = cp.y;
-
-
-      let x = (1 - t) * (1 - t) * x1 + 2 * t * (1 - t) * cx + t * t * x2;
-      let y = (1 - t) * (1 - t) * y1 + 2 * t * (1 - t) * cy + t * t * y2;
-      return {x, y};
-    }
-
-    /**
-     * @desc 三阶贝塞尔
-     * @param {number} t 当前百分比
-     * @param {{x:number,y:number}} p1 起点坐标
-     * @param {{x:number,y:number}} p2 终点坐标
-     * @param {{x:number,y:number}} cp1 控制点1
-     * @param {{x:number,y:number}} cp2 控制点2
-     */
-    threeBezier(t, p1, cp1, cp2, p2) {
-      const x1 = p1.x;
-      const y1 = p1.y;
-      const x2 = p2.x;
-      const y2 = p2.y;
-      const cx1 = cp1.x;
-      const cy1 = cp1.y;
-      const cx2 = cp2.x;
-      const cy2 = cp2.y;
-      let x =
-        x1 * (1 - t) * (1 - t) * (1 - t) +
-        3 * cx1 * t * (1 - t) * (1 - t) +
-        3 * cx2 * t * t * (1 - t) +
-        x2 * t * t * t;
-      let y =
-        y1 * (1 - t) * (1 - t) * (1 - t) +
-        3 * cy1 * t * (1 - t) * (1 - t) +
-        3 * cy2 * t * t * (1 - t) +
-        y2 * t * t * t;
-      return {x, y};
-    }
-  }),
   Random: {
+    /**
+     *
+     * @param x_ 原点X
+     * @param y_ 原点Y
+     * @param r 随机区域的半径
+     * @return {{x: number, y: number}}
+     */
     pointer(x_, y_, r) {
       let x, y;
       if (Math.random() < 0.5) {
@@ -119,6 +95,7 @@ export const GeometryTools = {
       return {x: x_ + x, y: y_ + y}
     }
   },
+
   Circle: {
     /**
      * 获取圆坐标
@@ -126,7 +103,7 @@ export const GeometryTools = {
      * @param centerY 原点Y
      * @param radius  半径
      * @param count   点个数
-     * @return {[{x:number, y:number}]}
+     * @return {Array<{x:number,y:number}>}
      */
     pointers(centerX, centerY, radius, count = 360) {
       let points = [];
@@ -144,12 +121,22 @@ export const GeometryTools = {
       return points;
     }
   },
+
   Heart: {
+
+    /**
+     *
+     * @param x 原点X
+     * @param y 原点Y
+     * @param r 半径
+     * @param amount 坐标点的个数
+     * @return {Array<{x:number,y:number}>}
+     */
     pointers(x = window.innerWidth / 2, y = window.innerHeight / 2, r = 20, amount = 32) {
       let coordinates = [];
-      var vector;
+      let vector, step;
       for (let i = 0; i < amount; i++) {
-        var step = i / amount * (Math.PI * 2);
+        step = i / amount * (Math.PI * 2);
         /*心型公式：
         *   x = 16 * (sin t) ^ 3
         *   y = 13 * cos t - 5 * cos 2*t - 2 * cos 3*t - cos 4*t
@@ -163,6 +150,7 @@ export const GeometryTools = {
       return coordinates;
     },
   },
+
   /**
    * 判断点是否面内部或者面的线上。(射线法)
    * 点: { x: xxx, y: xxx }
@@ -234,6 +222,7 @@ export const GeometryTools = {
 
     return intersectCount % 2 !== 0;
   },
+
   /**
    * 水平翻转图形
    * @param centerPointer {{x: number, y: number}} 中心点
@@ -255,44 +244,64 @@ export const GeometryTools = {
     }
     return arr;
   },
+
   /**
    * 根据点坐标集描边\填充
    * @param ctx 画板
    * @param color{string|null} 颜色
    * @param pointers{Array<{x: number, y: number}>}  点集合
-   * @param m{'stroke'|'fill'|'fill-stroke'|''|null}
+   * @param mode{'stroke'|'fill'|'fill-stroke'|''|null}
    * @param beginPath{boolean}
+   * @param dot{{
+   *   enabled: boolean,
+   *   r: number
+   * }}
    */
-  drawByPointers(ctx, color, pointers, m = 'stroke',beginPath = true) {
-    if (beginPath === true){
+  drawByPointers({
+                   pointers,
+                   ctx, color, mode = 'stroke', beginPath = true,
+                   dot = {
+                     enabled: false,
+                     r: 2
+                   }
+                 }) {
+    if (beginPath === true) {
       ctx.save();
       ctx.beginPath();
     }
-    // 根据点，绘任意形状
-    const len = pointers.length;
-    ctx.moveTo(pointers[len - 1].x, pointers[len - 1].y);
+
+    let len = pointers.length;
+
     ctx.lineTo(pointers[0].x, pointers[0].y);
-    for (let i = 1; i < len; i++) {
+    for (let i = 0; i < len; i++) {
       ctx.lineTo(pointers[i].x, pointers[i].y);
+
+      if (dot && dot.enabled === true) {
+        // 移动到圆上
+        ctx.moveTo(pointers[i].x + dot.r, pointers[i].y);
+        ctx.arc(pointers[i].x, pointers[i].y, dot.r, 0, Math.PI * 2)
+        // 移动回圆心
+        ctx.moveTo(pointers[i].x, pointers[i].y);
+      }
     }
     ctx.moveTo(pointers[len - 1].x, pointers[len - 1].y);
 
-    if (m === 'stroke') {
-      if (color !== null){
+    if (mode === 'stroke') {
+      if (color !== null) {
         ctx.strokeStyle = color
       }
       ctx.closePath();
       ctx.stroke();
     }
-    if (m === 'fill') {
-      if (color !== null){
+    if (mode === 'fill') {
+      if (color !== null) {
         ctx.fillStyle = color
       }
       ctx.closePath();
       ctx.fill();
     }
-    if (m === 'fill-stroke') {
-      if (color !== null){
+    if (mode === 'fill-stroke') {
+      if (color !== null) {
         ctx.strokeStyle = color
         ctx.fillStyle = color
       }
@@ -301,7 +310,6 @@ export const GeometryTools = {
       // alert(1)
       ctx.stroke();
     }
-
   },
 
 

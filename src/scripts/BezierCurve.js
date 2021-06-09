@@ -75,12 +75,11 @@ class BezierCurve {
     /// 终点与起点水平方向的夹角和弧度值
     this.radian = GeometryTools.getAngle(this.beginPointer, this.endPointer);
 
-    this.controlPoint1 = this.getRandomControlPointer1();
-    this.controlPoint2 = this.getRandomControlPointer2();
+    this.controlPoint1 = this.getRandomControlPointer1()
+    this.controlPoint2 = this.getRandomControlPointer2()
 
-    this.controlPoint1_ = this.getRandomControlPointer1();
-    this.controlPoint2_ = this.getRandomControlPointer2();
-
+    this.controlPoint1_ = this.getRandomControlPointer1()
+    this.controlPoint2_ = this.getRandomControlPointer2()
     this.endPointer_ = this.endPointer;
 
     this.speed = 0.1;
@@ -122,7 +121,7 @@ class BezierCurve {
         this.controlPoint1_ = this.getRandomControlPointer1();
         this.controlPoint2_ = this.getRandomControlPointer2();
       }
-      this.transition(ctx, endPointer_, false)
+      this.transition(ctx, endPointer_)
     } else {
       this.controlPoint1 = this.getRandomControlPointer1();
       this.controlPoint2 = this.getRandomControlPointer2();
@@ -135,7 +134,7 @@ class BezierCurve {
    * @param endPointer_
    * @param debug
    */
-  transition(ctx, endPointer_, debug = false) {
+  transition(ctx, endPointer_) {
     if (
       Math.abs(this.controlPoint1.x - this.controlPoint1_.x) < this.c
       &&
@@ -157,10 +156,27 @@ class BezierCurve {
       this.controlPoint2 = GeometryTools.oldPointerToNewPointer(this.controlPoint2, this.controlPoint2_, this.speed, this.c);
       this.endPointer = GeometryTools.oldPointerToNewPointer(this.endPointer, endPointer_, this.speed / 6, this.c / 5);
     }
+  }
 
-    if (!debug) {
-      return;
-    }
+  /**
+   * 绘制路径
+   * @param ctx
+   */
+  drawPath(ctx) {
+    // 起点
+    ctx.moveTo(this.beginPointer.x, this.beginPointer.y);
+    ctx.bezierCurveTo(
+      // 控制点1
+      this.controlPoint1.x, this.controlPoint1.y,
+      // 控制点2
+      this.controlPoint2.x, this.controlPoint2.y,
+      // 结束点
+      this.endPointer.x, this.endPointer.y,
+    );
+  }
+
+  drawDebug(ctx){
+
     ctx.beginPath();
     ctx.fillStyle = "#0093ff";
 
@@ -200,24 +216,6 @@ class BezierCurve {
     ctx.lineTo(this.endPointer.x, this.endPointer.y);
 
     ctx.stroke();
-
-  }
-
-  /**
-   * 绘制路径
-   * @param ctx
-   */
-  drawPath(ctx) {
-    // 起点
-    ctx.moveTo(this.beginPointer.x, this.beginPointer.y);
-    ctx.bezierCurveTo(
-      // 控制点1
-      this.controlPoint1.x, this.controlPoint1.y,
-      // 控制点2
-      this.controlPoint2.x, this.controlPoint2.y,
-      // 结束点
-      this.endPointer.x, this.endPointer.y,
-    );
   }
 }
 
