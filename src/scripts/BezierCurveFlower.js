@@ -73,8 +73,8 @@ class BezierCurveFlower {
       dynamic: true,
       fixedEndpoint: false,
       bg: {
-        enabled: true,
-        color: "rgba(255,255,255,0.3)",
+        enabled: false,
+        color: "rgba(255,255,255,0.23)",
         mode: 'fill-stroke'
       },
       filigree: {
