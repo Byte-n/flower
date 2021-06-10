@@ -1,9 +1,7 @@
-// noinspection DuplicatedCode
-
 export const MathTools = {
   /**
    * 递归阶乘
-   * @param num
+   * <br>@param num
    * @return {number}
    */
   factorial(num) {
@@ -21,15 +19,167 @@ export const MathTools = {
     }
   }
 }
-export const GeometryTools = {
+
+/**
+ * @classdesc Lissajous曲线
+ * @class
+ */
+class LissajousCurve {
   /**
-   * @desc 贝塞尔曲线算法，包含了3阶贝塞尔
+   *
+   * <br>@param r?{number} 半径
+   * <br>@param k?{number}  0~1
+   * <br>@param density?{number} 点密度，数值越大，点越多 默认 23
+   * <br>@param centerDot?{{x:number,y:number}|null} 中点
+   */
+  constructor({r, k, density, centerDot} = {}) {
+    this._init({r, k, density, centerDot});
+  }
+
+  /**
+   *
+   * <br>@param r?{number} 半径
+   * <br>@param k?{number}  0~1
+   * <br>@param density?{number} 点密度，数值越大，点越多 默认 23
+   * <br>@param centerDot?{{x:number,y:number}|null} 中点
+   * @private
+   */
+  _init({r = 200, k = 0.8, density, centerDot = null} = {}) {
+    this.centerDots = []
+    this._dots = [];
+
+    this.r = r;
+    if (centerDot && centerDot.x && centerDot.y) {
+      this.centerDot = centerDot
+    } else {
+      this.centerDot = {x: this.r, y: this.r}
+    }
+
+    if (density) {
+      this.density = density
+    } else {
+      this.density = r * k / 10;
+    }
+
+    this.previousDot = this.centerDot;
+    this.currentDot = this.centerDot;
+
+    this.dig = Math.PI / this.r / this.density;
+    this.k = k;
+    this.speed = this.r * k;
+    this._speed = 0;
+    this.count = 0;
+  }
+
+  /**
+   *
+   * @return {null|{x: number, y: number}}
+   */
+  nextDot() {
+    if (this.centerDots.length >= 3) {
+      return null;
+    }
+    this._speed += this.speed
+    this.count++;
+    let x = this.centerDot.x + this.r * Math.sin(this.k * this._speed * this.dig);
+    let y = this.centerDot.y + this.r * Math.sin(this._speed * this.dig);
+    let d = {x, y};
+
+    if (Math.asin(d.x - this.centerDot.x) <= 0.000001 && Math.asin(d.y - this.centerDot.y) <= 0.000001) {
+      this.centerDots.push(d)
+    }
+    return d
+  }
+
+  /**
+   *
+   * <br>@param ctx{CanvasRenderingContext2D}
+   * @return {boolean} true: 不是最后一个点。 false: 最后一个点
+   */
+  drawNextDotPath(ctx) {
+    let d = this.nextDot();
+    if (!d) {
+      return false;
+    }
+    this.currentDot = d;
+    this._dots.push(d)
+    let r = 1;
+    ctx.moveTo(this.currentDot.x + r, this.currentDot.y)
+    ctx.arc(this.currentDot.x, this.currentDot.y, r, 0, 2 * Math.PI);
+    ctx.moveTo(this.previousDot.x, this.previousDot.y)
+    ctx.lineTo(this.currentDot.x, this.currentDot.y)
+    this.previousDot = this.currentDot
+    return true;
+  }
+
+  /**
+   *
+   * @return {Array<{x:number,y:number}>}
+   */
+  dots() {
+    if (this._dots.length !== 0) {
+      return this._dots;
+    }
+    let d = this.nextDot();
+    do {
+      this._dots.push(d)
+      d = this.nextDot()
+    } while (d !== null)
+    return this._dots;
+  }
+
+  /**
+   *
+   * <br>@param r?{number} 半径
+   * <br>@param k?{number}  0~1
+   * <br>@param density?{number} 点密度，数值越大，点越多 默认 23
+   * <br>@param centerDot?{{x:number,y:number}|null} 中点
+   */
+  reset({r, k, density, centerDot} = {}) {
+    this._init({r, k, density, centerDot})
+    this._speed = 0;
+    this.centerDots = [];
+    this._dots = []
+  }
+}
+
+export const GeometryTools = {
+  LissajousCurve: {
+    _: new LissajousCurve(),
+    /**
+     *
+     * <br>@param r{number} 半径
+     * <br>@param k?{number}  0~1
+     * <br>@param centerDot?{{x:number,y:number}} 中点
+     * <br>@param density?{number} 点密度，数值越大，点越多 默认 23
+     * @return {Array<{x:number,y:number}>}
+     */
+    dots({r, k, density, centerDot} = {}) {
+      this._.reset({r, k, density, centerDot})
+      return this._.dots()
+    }, /**
+     *
+     * <br>@param r{number} 半径
+     * <br>@param k?{number}  0~1
+     * <br>@param centerDot?{{x:number,y:number}} 中点
+     * <br>@param density?{number} 点密度，数值越大，点越多 默认 23
+     * @return {LissajousCurve}
+     */
+    instance({r, k, density, centerDot} = {}) {
+      this._.reset({r, k, density, centerDot})
+      return this._;
+    }
+  },
+
+
+  /**
+   * @desc 贝塞尔曲线算法
    */
   Bezier: {
     /**
      * 获取贝塞尔曲线点坐标
-     * @param amount 坐标点的个数
-     * @param dots{Array<{x:number,y:number}>}  控制点
+     * <br>@param amount 坐标点的个数
+     * <br>@param dots{Array<{x:number,y:number}>}  控制点
      * @return {Array<{x:number,y:number}>}
      */
     dots(amount, dots) {
@@ -52,8 +202,8 @@ export const GeometryTools = {
     },
     /**
      *
-     * @param t{number} 参数t / 进度  最大值 1
-     * @param dots{Array<{x: number, y: number}>}  控制点
+     * <br>@param t{number} 参数t / 进度  最大值 1
+     * <br>@param dots{Array<{x: number, y: number}>}  控制点
      * @return {{x: number, y: number}}
      * @private
      */
@@ -80,9 +230,9 @@ export const GeometryTools = {
   Random: {
     /**
      *
-     * @param x_ 原点X
-     * @param y_ 原点Y
-     * @param r 随机区域的半径
+     * <br>@param x_ 原点X
+     * <br>@param y_ 原点Y
+     * <br>@param r 随机区域的半径
      * @return {{x: number, y: number}}
      */
     dots(x_, y_, r) {
@@ -104,10 +254,10 @@ export const GeometryTools = {
   Circle: {
     /**
      * 获取圆坐标
-     * @param centerX 原点X
-     * @param centerY 原点Y
-     * @param radius  半径
-     * @param count   点个数
+     * <br>@param centerX 原点X
+     * <br>@param centerY 原点Y
+     * <br>@param radius  半径
+     * <br>@param count   点个数
      * @return {Array<{x:number,y:number}>}
      */
     dots(centerX, centerY, radius, count = 360) {
@@ -131,10 +281,10 @@ export const GeometryTools = {
 
     /**
      *
-     * @param x 原点X
-     * @param y 原点Y
-     * @param r 半径
-     * @param amount 坐标点的个数
+     * <br>@param x 原点X
+     * <br>@param y 原点Y
+     * <br>@param r 半径
+     * <br>@param amount 坐标点的个数
      * @return {Array<{x:number,y:number}>}
      */
     dots(x = window.innerWidth / 2, y = window.innerHeight / 2, r = 20, amount = 32) {
@@ -160,8 +310,8 @@ export const GeometryTools = {
    * 判断点是否面内部或者面的线上。(射线法)
    * 点: { x: xxx, y: xxx }
    * 面: [{ x: xxx, y: xxx }, { x: xxx, y: xxx }, { x: xxx, y: xxx }...]
-   * @param dot {{x: number, y: number}}
-   * @param polygon {Array<{x: number, y: number}>}
+   * <br>@param dot {{x: number, y: number}}
+   * <br>@param polygon {Array<{x: number, y: number}>}
    * @return {boolean}
    */
   inPolygon(dot, polygon) {
@@ -230,8 +380,8 @@ export const GeometryTools = {
 
   /**
    * 水平翻转图形
-   * @param centerDot {{x: number, y: number}} 中心点
-   * @param dots {{x: number, y: number}[]}
+   * <br>@param centerDot {{x: number, y: number}} 中心点
+   * <br>@param dots {{x: number, y: number}[]}
    * @return  {Array<{x: number, y: number}>}
    */
   reversalX(centerDot, dots) {
@@ -258,7 +408,7 @@ export const GeometryTools = {
    * <br>mode   ''：会闭合路径。null:不会进行任何操作。默认:'stroke'
    * <br>beginPath  是否开始新的路径
    *
-   * @param config{{
+   * <br>@param config{{
    *   ctx: CanvasRenderingContext2D,
    *   dots: Array<{x: number, y: number}>,
    *   color: string | CanvasGradient | CanvasPattern |null,
@@ -329,9 +479,9 @@ export const GeometryTools = {
 
   /**
    * 获取targetPointer 相对于centerPointer 旋转  angle 弧度以后的位置坐标
-   * @param centerDot{{x: number, y: number}} 原点
-   * @param targetDot{{x: number, y: number}}   目标点
-   * @param angle{number} 弧度
+   * <br>@param centerDot{{x: number, y: number}} 原点
+   * <br>@param targetDot{{x: number, y: number}}   目标点
+   * <br>@param angle{number} 弧度
    * @return {{x: number, y: number}}
    */
   rotationDot(centerDot, targetDot, angle) {
@@ -345,8 +495,8 @@ export const GeometryTools = {
 
   /**
    * 获取目标点和原点之间，在水平方向的夹角的弧度
-   * @param centerDot{{x: number, y: number}} 原点
-   * @param targetDot{{x: number, y: number}} 目标点
+   * <br>@param centerDot{{x: number, y: number}} 原点
+   * <br>@param targetDot{{x: number, y: number}} 目标点
    * @return {number}
    */
   getAngle(centerDot, targetDot) {
@@ -397,10 +547,10 @@ export const GeometryTools = {
   /**
    *
    * oldP点向newP点步进speed个距离。如果两者之间，水平、垂直方向上，小于c，则对应方向上不会发生变化
-   * @param oldDot  旧的点
-   * @param newDot  新的点
-   * @param speed 步进距离
-   * @param c     水平方向和垂直方向允许的最小间隔
+   * <br>@param oldDot  旧的点
+   * <br>@param newDot  新的点
+   * <br>@param speed 步进距离
+   * <br>@param c     水平方向和垂直方向允许的最小间隔
    * @return {{x: number, y: number}} 步进以后的点
    */
   moveDot(oldDot, newDot, speed, c) {
@@ -425,8 +575,8 @@ export const GeometryTools = {
   /**
    *
    * 获取两个点中点
-   * @param d1{{x: number, y: number}}
-   * @param d2{{x: number, y: number}}
+   * <br>@param d1{{x: number, y: number}}
+   * <br>@param d2{{x: number, y: number}}
    * @return {{x: number, y: number}}
    */
   middot(d1, d2) {

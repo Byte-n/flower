@@ -15,10 +15,13 @@ const Status = {
 class BezierPlayground {
   constructor({
                 speed = 0.001,
+                onlyCurve = false,
+                serialNumber = false,
+                controlDot = true,
                 dot = {
-                  r: 5
+                  r: 2
                 }
-              }) {
+              } = {}) {
 
     // 控制点
     this.controlDots = [];
@@ -31,7 +34,10 @@ class BezierPlayground {
     this.config = {}
     // 曲线增长速率，对应公式里面的 't' 一般都是 't' 字符
     this.config.speed = speed;
+    this.config.onlyCurve = onlyCurve
+    this.config.serialNumber = serialNumber
     this.config.dot = dot;
+    this.config.controlDot = controlDot
 
     // playground 配置
     this.playgroundConfig = {
@@ -48,7 +54,6 @@ class BezierPlayground {
     }
     this.playgroundConfig.status_ = this.playgroundConfig.status;
     this.playgroundConfig.status = Status.pause
-    console.log(this.playgroundConfig)
   }
 
   play() {
@@ -61,7 +66,6 @@ class BezierPlayground {
       return;
     }
     this.playgroundConfig.status = Status.play
-    console.log(this.playgroundConfig)
   }
 
   reset() {
@@ -107,8 +111,22 @@ class BezierPlayground {
     }
 
     // 添加曲线的下一个点
-    this.bezierDots.push(GeometryTools.Bezier._bezier(this.speed, this.controlDots))
+    let bd = GeometryTools.Bezier._bezier(this.speed, this.controlDots);
 
+    if (isNaN(bd.x)) {
+      this.tips("算数异常：NaN,是不是控制点太多了（测试最多值：171）：" + this.controlDots.length + '个控制点')
+      this.playgroundConfig.status = Status.undone
+      this.pauseButStatus(true)
+      return;
+    }
+    this.bezierDots.push(bd)
+
+    if (this.config.onlyCurve) {
+      this.lineDots = [
+        this.config.controlDot ? [...this.controlDots] : []
+      ];
+      return;
+    }
 
     let len;
     let arr = [[...this.controlDots]]
@@ -139,7 +157,7 @@ class BezierPlayground {
     this.lineDots = arr;
   }
 
-  draw(ctx) {
+  _draw(ctx) {
     ctx.clearRect(0, 0, window.innerWidth, window.innerHeight)
 
     if (this.controlDots.length === 0) {
@@ -147,29 +165,6 @@ class BezierPlayground {
       return;
     }
     this._data();
-    if (this.playgroundConfig.status === Status.finished) {
-      GeometryTools.drawByPointers({
-        ctx: ctx,
-        dots: GeometryTools.Bezier.dots(100 * this.controlDots.length, this.controlDots),
-        color: 'red',
-        mode: 'stroke'
-      })
-    } else {
-      ctx.lineWidth = 1
-      // 绘制曲线
-      this.bezierDots.length && GeometryTools.drawByPointers(
-        {
-          ctx: ctx,
-          color: 'red',
-          dots: this.bezierDots, //GeometryTools.Bezier.pointers(100, this.controlDots)
-          mode: "stroke"
-        })
-    }
-
-    if (this.lineDots.length === 0) {
-      this.requestAnimationFrame(ctx)
-      return;
-    }
 
     ctx.lineWidth = 0.5
     ctx.strokeStyle = "#fff"
@@ -189,7 +184,7 @@ class BezierPlayground {
         ctx.moveTo(d[j].x + this.config.dot.r, d[j].y)
         ctx.arc(d[j].x, d[j].y, this.config.dot.r, 0, Math.PI * 2);
         ctx.moveTo(d[j].x, d[j].y)
-        ctx.fillText(count, d[j].x - 5, d[j].y + 10)
+        this.config.serialNumber && ctx.fillText(count, d[j].x - 5, d[j].y + 10)
         if (d[j + 1]) {
           ctx.lineTo(d[j + 1].x, d[j + 1].y)
         }
@@ -201,7 +196,6 @@ class BezierPlayground {
 
     // 曲线路径 绿色的点
 
-    // console.log(dotArr,d [j],j)
     if (d [len_d - 1]) {
       ctx.beginPath()
       ctx.strokeStyle = 'green'
@@ -213,6 +207,25 @@ class BezierPlayground {
       ctx.fill()
     }
 
+    // 绘制曲线
+    if (this.playgroundConfig.status === Status.finished) {
+      GeometryTools.drawByPointers({
+        ctx: ctx,
+        dots: GeometryTools.Bezier.dots(100 * this.controlDots.length, this.controlDots),
+        color: 'red',
+        mode: 'stroke'
+      })
+    } else {
+      ctx.lineWidth = 1
+      // 绘制曲线
+      this.bezierDots.length && GeometryTools.drawByPointers(
+        {
+          ctx: ctx,
+          color: 'red',
+          dots: this.bezierDots, //GeometryTools.Bezier.pointers(100, this.controlDots)
+          mode: "stroke"
+        })
+    }
 
     this.requestAnimationFrame(ctx)
   }
@@ -228,13 +241,13 @@ class BezierPlayground {
         this.pauseButStatus(true)
         this.reset();
       }
-      this.draw(ctx)
+      this._draw(ctx)
     }.bind(this))
   }
 
   playground(canvas, box = document.body) {
     this.nextTips = this._nextTips();
-    this.draw(canvas.getContext('2d'))
+    this._draw(canvas.getContext('2d'))
     let self = this;
     box = $(box)
 
@@ -308,8 +321,8 @@ class BezierPlayground {
         top: "1rem"
       })
       .click(function () {
-        if (self.controlDots.length === 0) {
-          self.tips('控制点为0个')
+        if (self.controlDots.length < 2) {
+          self.tips('控制点不足两个')
           return;
         }
         if (self.playgroundConfig.status === Status.drawing) {
@@ -333,20 +346,21 @@ class BezierPlayground {
       })
 
     const area = $('<textarea></textarea>')
-      .val('{\n"speed" : 0.001,\n"dot" : {\n  "r": 5\n}\n}')
+      .val('{\n"speed" : 0.001,\n"dot" : {\n  "r": 2\n},\n"onlyCurve": false,\n"serialNumber":false,\n"controlDot":true\n}')
       .css({
         ...butCSS,
         top: "9rem",
-        width: '10rem',
-        height: '6rem',
+        width: '12rem',
+        height: '12rem',
+        padding: '1rem'
       })
 
       .keyup(function (e) {
         try {
           let c = JSON.parse(area.val());
-          Object.assign(self.config,c);
-          console.log(self.config)
-        }catch (e){
+          Object.assign(self.config, c);
+          self.tips("配置生效")
+        } catch (e) {
           console.log('参数不能被解析为JSON')
         }
       })
@@ -391,6 +405,7 @@ class BezierPlayground {
 }
 
 
+// 面板初始化
 const canvas = $('<canvas></canvas>').css({
   position: 'absolute',
   left: 0,
@@ -400,17 +415,51 @@ const canvas = $('<canvas></canvas>').css({
 canvas.width = window.innerWidth;
 canvas.height = window.innerHeight;
 let ctx = canvas.getContext('2d');
+
 ctx.strokeStyle = '#fff'
 ctx.fillStyle = '#fff'
 
 document.body.append(canvas);
 document.body.style.background = '#242424'
 
-// let arr = GeometryTools.Bezier.dots(4, [{x: 200, y: 200}, {x: 400, y: 400}, {x: 800, y: 400}, {x: 900, y: 800}])//
-let controlDots = [{x: 200, y: 200}, {x: 400, y: 400}, {x: 800, y: 400}, {x: 900, y: 300}, {x: 700, y: 200}];//, {x: 900, y: 300}
 
-let b = new BezierPlayground({
-  controlDots
+//  LissajousCurve 曲线
+let lc = GeometryTools.LissajousCurve.instance({
+  r: window.innerHeight / 2 - 52,
+  k: 0.45,
+  // density: 3,
+  centerDot: {x: window.innerWidth / 2, y: window.innerHeight / 2}
 });
-window.b = b
+
+function lcDraw() {
+  ctx.strokeStyle = '#fff'
+  ctx.fillStyle = '#fff'
+  ctx.beginPath()
+  let is = lc.drawNextDotPath(ctx)
+  ctx.closePath()
+  ctx.stroke()
+  ctx.fill()
+
+  if (is) {
+    window.requestAnimationFrame(lcDraw)
+  }
+}
+
+// lcDraw()
+
+
+let controlDots = [{x: 200, y: 200}, {x: 400, y: 400}, {x: 800, y: 400}, {x: 900, y: 300}, {x: 700, y: 200}];//, {x: 900, y: 300}
+controlDots = lc.dots()
+
+if (controlDots.length > 171) {
+  // controlDots.length = 171
+}
+
+let b = new BezierPlayground();
+b.pushControlDot(...controlDots)
+
+
 b.playground(canvas)
+
+
+
