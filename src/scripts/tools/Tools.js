@@ -29,33 +29,39 @@ export const GeometryTools = {
     /**
      * 获取贝塞尔曲线点坐标
      * @param amount 坐标点的个数
-     * @param pointers  控制点
+     * @param dots{Array<{x:number,y:number}>}  控制点
      * @return {Array<{x:number,y:number}>}
      */
-    pointers(amount, pointers) {
-      if (!pointers instanceof Array) {
+    dots(amount, dots) {
+      if (!dots instanceof Array) {
         return [];
       }
-      if (pointers.length === 1) {
-        return pointers;
+      if (dots.length === 1) {
+        return dots;
       }
       amount = amount - 1;
       let arr = [];
       let speed = 1 / amount;
       for (let i = 0; i < 1; i += speed) {
-        arr.push(this._bezier(i, pointers))
+        arr.push(this._bezier(i, dots))
       }
       //将终点加入
-      arr.push(pointers[pointers.length - 1])
+      arr.push(dots[dots.length - 1])
 
       return arr
     },
-    _bezier(t, pointers) {
+    /**
+     *
+     * @param t{number} 参数t / 进度  最大值 1
+     * @param dots{Array<{x: number, y: number}>}  控制点
+     * @return {{x: number, y: number}}
+     * @private
+     */
+    _bezier(t, dots) {
       let x = 0;
       let y = 0;
-      // let pointers = pointers;
-      let n = pointers.length - 1;
-      pointers.forEach(function (item, index) {
+      let n = dots.length - 1;
+      dots.forEach(function (item, index) {
         if (!index) {
           x += item.x * Math.pow((1 - t), n - index) * Math.pow(t, index)
           y += item.y * Math.pow((1 - t), n - index) * Math.pow(t, index)
@@ -69,7 +75,6 @@ export const GeometryTools = {
         y: y
       }
     }
-
   },
 
   Random: {
@@ -80,7 +85,7 @@ export const GeometryTools = {
      * @param r 随机区域的半径
      * @return {{x: number, y: number}}
      */
-    pointer(x_, y_, r) {
+    dots(x_, y_, r) {
       let x, y;
       if (Math.random() < 0.5) {
         x = Math.random() * r;
@@ -105,20 +110,20 @@ export const GeometryTools = {
      * @param count   点个数
      * @return {Array<{x:number,y:number}>}
      */
-    pointers(centerX, centerY, radius, count = 360) {
-      let points = [];
+    dots(centerX, centerY, radius, count = 360) {
+      let dots = [];
       let degree = 0;
       for (let i = 0; i < count; i++) {
         degree = i * (360 / count);
         let x = centerX + Math.cos(Math.PI * 2 / 360 * degree) * radius;
         let y = centerY + Math.sin(Math.PI * 2 / 360 * degree) * radius;
-        points.push({
+        dots.push({
           x: x,
           y: y
         });
 
       }
-      return points;
+      return dots;
     }
   },
 
@@ -132,7 +137,7 @@ export const GeometryTools = {
      * @param amount 坐标点的个数
      * @return {Array<{x:number,y:number}>}
      */
-    pointers(x = window.innerWidth / 2, y = window.innerHeight / 2, r = 20, amount = 32) {
+    dots(x = window.innerWidth / 2, y = window.innerHeight / 2, r = 20, amount = 32) {
       let coordinates = [];
       let vector, step;
       for (let i = 0; i < amount; i++) {
@@ -155,11 +160,11 @@ export const GeometryTools = {
    * 判断点是否面内部或者面的线上。(射线法)
    * 点: { x: xxx, y: xxx }
    * 面: [{ x: xxx, y: xxx }, { x: xxx, y: xxx }, { x: xxx, y: xxx }...]
-   * @param point {{x: number, y: number}}
-   * @param polygon {{x: number, y: number}[]}
+   * @param dot {{x: number, y: number}}
+   * @param polygon {Array<{x: number, y: number}>}
    * @return {boolean}
    */
-  isPointInPolygon(point, polygon) {
+  inPolygon(dot, polygon) {
 
     //下述代码来源：http://paulbourke.net/geometry/insidepoly/，进行了部分修改
     //基本思想是利用射线法，计算射线与多边形各边的交点，如果是偶数，则点在多边形外，否则
@@ -170,7 +175,7 @@ export const GeometryTools = {
     let intersectCount = 0; //cross points count of x
     let precision = 2e-10; //浮点类型计算时候与0比较时候的容差
     let p1, p2; //neighbour bound vertices
-    let p = point; //测试点
+    let p = dot; //测试点
 
     p1 = polygon[0]; //left vertex
     for (let i = 1; i <= N; ++i) { //check all rays
@@ -197,12 +202,12 @@ export const GeometryTools = {
               ++intersectCount;
             }
           } else { //cross point on the left side
-            let xinters = (p.y - p1.y) * (p2.x - p1.x) / (p2.y - p1.y) + p1.x; //cross point of x
-            if (Math.abs(p.x - xinters) < precision) { //overlies on a ray
+            let xin_ters = (p.y - p1.y) * (p2.x - p1.x) / (p2.y - p1.y) + p1.x; //cross point of x
+            if (Math.abs(p.x - xin_ters) < precision) { //overlies on a ray
               return boundOrVertex;
             }
 
-            if (p.x < xinters) { //before ray
+            if (p.x < xin_ters) { //before ray
               ++intersectCount;
             }
           }
@@ -225,20 +230,20 @@ export const GeometryTools = {
 
   /**
    * 水平翻转图形
-   * @param centerPointer {{x: number, y: number}} 中心点
-   * @param pointers {{x: number, y: number}[]}
-   * @return  {{x: number, y: number}[]}
+   * @param centerDot {{x: number, y: number}} 中心点
+   * @param dots {{x: number, y: number}[]}
+   * @return  {Array<{x: number, y: number}>}
    */
-  reversalX(centerPointer, pointers) {
-    const len = pointers.length;
+  reversalX(centerDot, dots) {
+    const len = dots.length;
     let arr = [];
     let p;
     for (let i = 0; i < len; i++) {
-      p = pointers[i];
-      if (p.y > centerPointer.y) {
-        p.y = centerPointer.y - (p.y - centerPointer.y);
-      } else if (p.y < centerPointer.y) {
-        p.y = centerPointer.y + (centerPointer.y - p.y);
+      p = dots[i];
+      if (p.y > centerDot.y) {
+        p.y = centerDot.y - (p.y - centerDot.y);
+      } else if (p.y < centerDot.y) {
+        p.y = centerDot.y + (centerDot.y - p.y);
       }
       arr.push(p);
     }
@@ -247,44 +252,54 @@ export const GeometryTools = {
 
   /**
    * 根据点坐标集描边\填充
-   * @param ctx 画板
-   * @param color{string|null} 颜色
-   * @param pointers{Array<{x: number, y: number}>}  点集合
-   * @param mode{'stroke'|'fill'|'fill-stroke'|''|null}
-   * @param beginPath{boolean}
-   * @param dot{{
-   *   enabled: boolean,
-   *   r: number
+   * <br>ctx    画板
+   * <br>color  颜色
+   * <br>dots   点集合
+   * <br>mode   ''：会闭合路径。null:不会进行任何操作。默认:'stroke'
+   * <br>beginPath  是否开始新的路径
+   *
+   * @param config{{
+   *   ctx: CanvasRenderingContext2D,
+   *   dots: Array<{x: number, y: number}>,
+   *   color: string | CanvasGradient | CanvasPattern |null,
+   *   mode: 'stroke'|'fill'|'fill-stroke'|''|null,
+   *   beginPath: boolean | null,
+   *   dot?: {
+   *    enabled: boolean,
+   *    r: number
+   *  }
    * }}
    */
-  drawByPointers({
-                   pointers,
-                   ctx, color, mode = 'stroke', beginPath = true,
-                   dot = {
-                     enabled: false,
-                     r: 2
-                   }
-                 }) {
+  drawByPointers(config) {
+    let {
+      dots,
+      ctx, color, mode = 'stroke', beginPath = true,
+      dot = {
+        enabled: false,
+        r: 2
+      }
+    } = config
+
     if (beginPath === true) {
       ctx.save();
       ctx.beginPath();
     }
 
-    let len = pointers.length;
+    let len = dots.length;
 
-    ctx.lineTo(pointers[0].x, pointers[0].y);
+    ctx.lineTo(dots[0].x, dots[0].y);
     for (let i = 0; i < len; i++) {
-      ctx.lineTo(pointers[i].x, pointers[i].y);
+      ctx.lineTo(dots[i].x, dots[i].y);
 
       if (dot && dot.enabled === true) {
         // 移动到圆上
-        ctx.moveTo(pointers[i].x + dot.r, pointers[i].y);
-        ctx.arc(pointers[i].x, pointers[i].y, dot.r, 0, Math.PI * 2)
+        ctx.moveTo(dots[i].x + dot.r, dots[i].y);
+        ctx.arc(dots[i].x, dots[i].y, dot.r, 0, Math.PI * 2)
         // 移动回圆心
-        ctx.moveTo(pointers[i].x, pointers[i].y);
+        ctx.moveTo(dots[i].x, dots[i].y);
       }
     }
-    ctx.moveTo(pointers[len - 1].x, pointers[len - 1].y);
+    ctx.moveTo(dots[len - 1].x, dots[len - 1].y);
 
     if (mode === 'stroke') {
       if (color !== null) {
@@ -307,7 +322,6 @@ export const GeometryTools = {
       }
       ctx.closePath();
       ctx.fill();
-      // alert(1)
       ctx.stroke();
     }
   },
@@ -315,37 +329,38 @@ export const GeometryTools = {
 
   /**
    * 获取targetPointer 相对于centerPointer 旋转  angle 弧度以后的位置坐标
-   * @param centerPointer{{x: number, y: number}} 原点
-   * @param targetPointer{{x: number, y: number}}   目标点
+   * @param centerDot{{x: number, y: number}} 原点
+   * @param targetDot{{x: number, y: number}}   目标点
    * @param angle{number} 弧度
    * @return {{x: number, y: number}}
    */
-  rotationPoint(centerPointer, targetPointer, angle) {
+  rotationDot(centerDot, targetDot, angle) {
 
-    let x = ((targetPointer.x - centerPointer.x) * Math.cos(angle) + (targetPointer.y - centerPointer.y) * Math.sin(angle) + centerPointer.x);
-    let y = (-(targetPointer.x - centerPointer.x) * Math.sin(angle) + (targetPointer.y - centerPointer.y) * Math.cos(angle) + centerPointer.y);
+    let x = ((targetDot.x - centerDot.x) * Math.cos(angle) + (targetDot.y - centerDot.y) * Math.sin(angle) + centerDot.x);
+    let y = (-(targetDot.x - centerDot.x) * Math.sin(angle) + (targetDot.y - centerDot.y) * Math.cos(angle) + centerDot.y);
 
 
     return {x, y};
   },
+
   /**
    * 获取目标点和原点之间，在水平方向的夹角的弧度
-   * @param centerPointer{{x: number, y: number}} 原点
-   * @param targetPointer{{x: number, y: number}} 目标点
+   * @param centerDot{{x: number, y: number}} 原点
+   * @param targetDot{{x: number, y: number}} 目标点
    * @return {number}
    */
-  getAngle(centerPointer, targetPointer) {
+  getAngle(centerDot, targetDot) {
     // 在Y轴上
-    if (centerPointer.x === targetPointer.x) {
-      if (centerPointer.y < targetPointer.y) {
+    if (centerDot.x === targetDot.x) {
+      if (centerDot.y < targetDot.y) {
         return -Math.PI / 2;
       } else {
         return Math.PI / 2;
       }
 
     }
-    if (centerPointer.y === targetPointer.y) {
-      if (centerPointer.x < targetPointer.x) {
+    if (centerDot.y === targetDot.y) {
+      if (centerDot.x < targetDot.x) {
         return 0;
       } else {
         return Math.PI;
@@ -353,65 +368,69 @@ export const GeometryTools = {
     }
 
     // 第一象限
-    if (targetPointer.y < centerPointer.y && targetPointer.x > centerPointer.x) {
+    if (targetDot.y < centerDot.y && targetDot.x > centerDot.x) {
       return Math.atan(
-        (centerPointer.y - targetPointer.y) / (targetPointer.x - centerPointer.x)
+        (centerDot.y - targetDot.y) / (targetDot.x - centerDot.x)
       );
     }
     // 第二象限
-    if (targetPointer.y < centerPointer.y && targetPointer.x < centerPointer.x) {
+    if (targetDot.y < centerDot.y && targetDot.x < centerDot.x) {
 
       return Math.PI + Math.atan(
-        (centerPointer.y - targetPointer.y) / (targetPointer.x - centerPointer.x)
+        (centerDot.y - targetDot.y) / (targetDot.x - centerDot.x)
       );
     }
     // 第三象限
-    if (targetPointer.y > centerPointer.y && targetPointer.x < centerPointer.x) {
+    if (targetDot.y > centerDot.y && targetDot.x < centerDot.x) {
       return Math.PI + Math.atan(
-        (centerPointer.y - targetPointer.y) / (targetPointer.x - centerPointer.x)
+        (centerDot.y - targetDot.y) / (targetDot.x - centerDot.x)
       );
     }
     // 第三象限
-    if (targetPointer.y > centerPointer.y && targetPointer.x > centerPointer.x) {
+    if (targetDot.y > centerDot.y && targetDot.x > centerDot.x) {
       return Math.atan(
-        (centerPointer.y - targetPointer.y) / (targetPointer.x - centerPointer.x)
+        (centerDot.y - targetDot.y) / (targetDot.x - centerDot.x)
       );
     }
   },
+
   /**
+   *
    * oldP点向newP点步进speed个距离。如果两者之间，水平、垂直方向上，小于c，则对应方向上不会发生变化
-   * @param oldP  旧的点
-   * @param newP  新的点
+   * @param oldDot  旧的点
+   * @param newDot  新的点
    * @param speed 步进距离
    * @param c     水平方向和垂直方向允许的最小间隔
    * @return {{x: number, y: number}} 步进以后的点
    */
-  oldPointerToNewPointer(oldP, newP, speed, c) {
-    if (Math.abs(oldP.x - newP.x) > c) {
-      if (newP.x > oldP.x) {
-        oldP.x += speed;
+  moveDot(oldDot, newDot, speed, c) {
+    if (Math.abs(oldDot.x - newDot.x) > c) {
+      if (newDot.x > oldDot.x) {
+        oldDot.x += speed;
       } else {
-        oldP.x -= speed;
+        oldDot.x -= speed;
       }
     }
 
-    if (Math.abs(oldP.y - newP.y) > c) {
-      if (newP.y > oldP.y) {
-        oldP.y += speed;
+    if (Math.abs(oldDot.y - newDot.y) > c) {
+      if (newDot.y > oldDot.y) {
+        oldDot.y += speed;
       } else {
-        oldP.y -= speed;
+        oldDot.y -= speed;
       }
     }
-    return oldP;
+    return oldDot;
   },
+
   /**
+   *
    * 获取两个点中点
-   * @param p1{{x: number, y: number}}
-   * @param p2{{x: number, y: number}}
+   * @param d1{{x: number, y: number}}
+   * @param d2{{x: number, y: number}}
    * @return {{x: number, y: number}}
    */
-  midpoint(p1, p2) {
-    return {x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2}
+  middot(d1, d2) {
+    return {x: (d1.x + d2.x) / 2, y: (d1.y + d2.y) / 2}
   }
 }
 

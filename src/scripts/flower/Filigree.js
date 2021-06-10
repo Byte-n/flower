@@ -1,4 +1,4 @@
-import {GeometryTools} from "./Tools";
+import {GeometryTools} from '../tools/Tools'
 import BezierCurve from './BezierCurve'
 
 class Filigree {
@@ -18,7 +18,7 @@ class Filigree {
   constructor(config) {
     this.config = config;
     this.filigrees = []
-    this.filigreePointers = GeometryTools.Circle.pointers(config.beginPointer.x, config.beginPointer.y, config.r / 2, config.amount);
+    this.filigreePointers = GeometryTools.Circle.dots(config.beginPointer.x, config.beginPointer.y, config.r / 2, config.amount);
     let p;
     for (let i = 0; i < this.filigreePointers.length; i++) {
       p = this.filigreePointers[i];
@@ -27,7 +27,7 @@ class Filigree {
           beginPointer: config.beginPointer,
           xr: config.r / 3,
           yr: (config.r / 5) * (Math.random() < 0.5 ? 1 : -2),
-          endPointer: GeometryTools.Random.pointer(p.x, p.y, config.r / 3),
+          endPointer: GeometryTools.Random.dots(p.x, p.y, config.r / 3),
           speed: config.speed,
           c: config.c
         })

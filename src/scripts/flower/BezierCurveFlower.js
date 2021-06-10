@@ -1,4 +1,4 @@
-import {GeometryTools} from './Tools'
+import {GeometryTools} from '../tools/Tools'
 import Filigree from "./Filigree";
 import Petal from "./Petal";
 import Leaf from "./Leaf";
@@ -101,8 +101,8 @@ class BezierCurveFlower {
     this.leafR = this.config.r * 2;
     this.filigreeR = this.config.r * 0.75;
     // 获取圆上的点
-    this.petalEndPointers = GeometryTools.Circle.pointers(this.config.x, this.config.y, this.petalR, this.config.petal.amount);
-    this.leafPointers = GeometryTools.Circle.pointers(this.config.x, this.config.y, this.leafR, this.config.leaf.amount);
+    this.petalEndPointers = GeometryTools.Circle.dots(this.config.x, this.config.y, this.petalR, this.config.petal.amount);
+    this.leafPointers = GeometryTools.Circle.dots(this.config.x, this.config.y, this.leafR, this.config.leaf.amount);
 
     this.petals = [];
     this.leafs = [];
@@ -170,7 +170,7 @@ class BezierCurveFlower {
         {
           ctx: this.ctx,
           color: this.config.bg.color,
-          pointers: this.leafPointers,
+          dots: this.leafPointers,
           mode: this.config.bg.mode
         });
     }

@@ -1,4 +1,4 @@
-import {GeometryTools} from "./Tools";
+import {GeometryTools} from "../tools/Tools";
 
 /**
  * 随机的三次贝塞尔曲线
@@ -66,7 +66,7 @@ class BezierCurve {
       })
     }
 
-    this.endPointers = GeometryTools.Circle.pointers(this.endPointer.x, this.endPointer.y, this.xr / 9, 10);
+    this.endPointers = GeometryTools.Circle.dots(this.endPointer.x, this.endPointer.y, this.xr / 9, 10);
 
     this.randomControlPointer1 = this.config.randomControlPointer1
     this.randomControlPointer2 = this.config.randomControlPointer2
@@ -93,7 +93,7 @@ class BezierCurve {
   }
 
   dotHandle(pointer) {
-    return GeometryTools.rotationPoint(this.beginPointer, pointer, this.radian);
+    return GeometryTools.rotationDot(this.beginPointer, pointer, this.radian);
   }
 
   getRandomControlPointer1() {
@@ -152,9 +152,9 @@ class BezierCurve {
       this.controlPoint2_ = this.getRandomControlPointer2();
       this.endPointer_ = this.getRandomEndPointer();
     } else {
-      this.controlPoint1 = GeometryTools.oldPointerToNewPointer(this.controlPoint1, this.controlPoint1_, this.speed, this.c);
-      this.controlPoint2 = GeometryTools.oldPointerToNewPointer(this.controlPoint2, this.controlPoint2_, this.speed, this.c);
-      this.endPointer = GeometryTools.oldPointerToNewPointer(this.endPointer, endPointer_, this.speed / 6, this.c / 5);
+      this.controlPoint1 = GeometryTools.moveDot(this.controlPoint1, this.controlPoint1_, this.speed, this.c);
+      this.controlPoint2 = GeometryTools.moveDot(this.controlPoint2, this.controlPoint2_, this.speed, this.c);
+      this.endPointer = GeometryTools.moveDot(this.endPointer, endPointer_, this.speed / 6, this.c / 5);
     }
   }
 

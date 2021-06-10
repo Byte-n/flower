@@ -1,4 +1,4 @@
-import {GeometryTools} from "./Tools";
+import {GeometryTools} from "./tools/Tools";
 
 const Status = {
   drawing: 0,
@@ -23,14 +23,14 @@ class BezierPlayground {
     // 控制点
     this.controlDots = [];
     this.speed = 0;
-    // 曲线增长速率，对应公式里面的 't' 一般都是 't' 字符
-    this.speed_ = speed;
     // 贝塞尔曲线坐标点
     this.bezierDots = [];
     // 其他线的点    [ [控制点], [控制点连线之间的点], [控制点连线之间的点 连线的点], ...]
     this.lineDots = [[]];
     // 配置
     this.config = {}
+    // 曲线增长速率，对应公式里面的 't' 一般都是 't' 字符
+    this.config.speed = speed;
     this.config.dot = dot;
 
     // playground 配置
@@ -43,16 +43,25 @@ class BezierPlayground {
   }
 
   pause() {
+    if (this.playgroundConfig.status === Status.undone || this.playgroundConfig.status === Status.pause) {
+      return;
+    }
     this.playgroundConfig.status_ = this.playgroundConfig.status;
     this.playgroundConfig.status = Status.pause
+    console.log(this.playgroundConfig)
   }
 
   play() {
-    if (this.playgroundConfig.status_) {
+    if (this.playgroundConfig.status === Status.undone || this.playgroundConfig.status === Status.undone || this.playgroundConfig.status_ === this.playgroundConfig.status) {
+      return;
+    }
+
+    if (this.playgroundConfig.status_ !== undefined) {
       this.playgroundConfig.status = this.playgroundConfig.status_
       return;
     }
     this.playgroundConfig.status = Status.play
+    console.log(this.playgroundConfig)
   }
 
   reset() {
@@ -77,6 +86,10 @@ class BezierPlayground {
   }
 
   _data() {
+    if (this.playgroundConfig.status === Status.finished) {
+      this.lineDots = [this.controlDots]
+      return;
+    }
     if (this.playgroundConfig.status === Status.undone) {
       this.speed = 0;
       this.lineDots = [[...this.controlDots]]
@@ -84,8 +97,9 @@ class BezierPlayground {
     }
     // 递进
     if (this.playgroundConfig.status !== Status.pause && this.speed < 1) {
-      this.speed += this.speed_
+      this.speed += this.config.speed
       if (this.speed > 1) {
+        this.tips("绘制完成！")
         this.speed = 1;
         this.pauseBut && this.pauseBut.css('display', 'none')
         this.playgroundConfig.status = Status.finished
@@ -132,24 +146,22 @@ class BezierPlayground {
       this.requestAnimationFrame(ctx)
       return;
     }
+    this._data();
     if (this.playgroundConfig.status === Status.finished) {
       GeometryTools.drawByPointers({
         ctx: ctx,
-        pointers: GeometryTools.Bezier.pointers(100 * this.controlDots.length, this.controlDots),
+        dots: GeometryTools.Bezier.dots(100 * this.controlDots.length, this.controlDots),
         color: 'red',
         mode: 'stroke'
       })
-      this.lineDots = [this.controlDots]
     } else {
-      this._data();
-
       ctx.lineWidth = 1
       // 绘制曲线
       this.bezierDots.length && GeometryTools.drawByPointers(
         {
           ctx: ctx,
           color: 'red',
-          pointers: this.bezierDots, //GeometryTools.Bezier.pointers(100, this.controlDots)
+          dots: this.bezierDots, //GeometryTools.Bezier.pointers(100, this.controlDots)
           mode: "stroke"
         })
     }
@@ -213,7 +225,7 @@ class BezierPlayground {
       if (this.playgroundConfig.status === Status.clear) {
         this.playgroundConfig.status = Status.undone;
         this.pauseBut && this.pauseBut.css('display', 'block')
-        this.pauseButStatus(false)
+        this.pauseButStatus(true)
         this.reset();
       }
       this.draw(ctx)
@@ -221,13 +233,14 @@ class BezierPlayground {
   }
 
   playground(canvas, box = document.body) {
+    this.nextTips = this._nextTips();
     this.draw(canvas.getContext('2d'))
     let self = this;
     box = $(box)
 
     $(canvas).on({
       mousedown(e) {
-        if (self.playgroundConfig.drag || self.playgroundConfig.status === Status.drawing) {
+        if (self.playgroundConfig.drag || self.playgroundConfig.status === Status.drawing || self.playgroundConfig.status === Status.pause) {
           return;
         }
         // 设置为拖动状态
@@ -275,7 +288,7 @@ class BezierPlayground {
 
     const butCSS = {
       position: 'fixed',
-      right: '1rem',
+      left: '1rem',
       width: '5.2rem'
     }
 
@@ -283,7 +296,7 @@ class BezierPlayground {
     this.pauseBut = $('<input type="button" value="Pause" data-status ="false">')
       .css({
         ...butCSS,
-        top: "5rem"
+        top: "3.5rem"
       })
       .css('display', 'none')
       .click(function (e) {
@@ -299,19 +312,46 @@ class BezierPlayground {
           self.tips('控制点为0个')
           return;
         }
+        if (self.playgroundConfig.status === Status.drawing) {
+          self.tips("正在绘制！")
+        }
         self.playgroundConfig.status = Status.drawing
         self.pauseBut.css('display', 'block')
       })
     const clearBut = $('<input type="button" value="Clear">')
       .css({
         ...butCSS,
-        top: "10rem"
+        top: "6rem"
       })
       .click(function () {
+        if (self.controlDots.length === 0) {
+          self.tips('在我看来，此时的画板，按理来说，应该足够干净了')
+          return;
+        }
         self.playgroundConfig.status = Status.clear
         self.pauseBut.css('display', 'none')
       })
-    box.append(finishBut, self.pauseBut, clearBut)
+
+    const area = $('<textarea></textarea>')
+      .val('{\n"speed" : 0.001,\n"dot" : {\n  "r": 5\n}\n}')
+      .css({
+        ...butCSS,
+        top: "9rem",
+        width: '10rem',
+        height: '6rem',
+      })
+
+      .keyup(function (e) {
+        try {
+          let c = JSON.parse(area.val());
+          Object.assign(self.config,c);
+          console.log(self.config)
+        }catch (e){
+          console.log('参数不能被解析为JSON')
+        }
+      })
+
+    box.append(finishBut, self.pauseBut, clearBut, area)
 
   }
 
@@ -333,9 +373,44 @@ class BezierPlayground {
     }
   }
 
+  _nextTips() {
+    let t = $('<div class="tips"></div>');
+    t[0].addEventListener("transitionend", function (e) {
+      setTimeout(function () {
+        t.remove()
+      }, 2000)
+    })
+    document.body.append(t[0])
+    return t;
+  }
+
   tips(msg) {
-    console.log(msg)
+    this.nextTips.html(msg).css('transform', 'translateX(-50%) translateY(0%)')
+    this.nextTips = this._nextTips();
   }
 }
 
-export default BezierPlayground
+
+const canvas = $('<canvas></canvas>').css({
+  position: 'absolute',
+  left: 0,
+  right: 0,
+  zIndex: 0
+})[0];
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+let ctx = canvas.getContext('2d');
+ctx.strokeStyle = '#fff'
+ctx.fillStyle = '#fff'
+
+document.body.append(canvas);
+document.body.style.background = '#242424'
+
+// let arr = GeometryTools.Bezier.dots(4, [{x: 200, y: 200}, {x: 400, y: 400}, {x: 800, y: 400}, {x: 900, y: 800}])//
+let controlDots = [{x: 200, y: 200}, {x: 400, y: 400}, {x: 800, y: 400}, {x: 900, y: 300}, {x: 700, y: 200}];//, {x: 900, y: 300}
+
+let b = new BezierPlayground({
+  controlDots
+});
+window.b = b
+b.playground(canvas)

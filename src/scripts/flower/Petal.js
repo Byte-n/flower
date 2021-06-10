@@ -1,5 +1,5 @@
 import BezierCurve from "./BezierCurve";
-import {GeometryTools} from "./Tools";
+import {GeometryTools} from '../tools/Tools'
 
 /**
  * 花瓣

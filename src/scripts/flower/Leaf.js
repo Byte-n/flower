@@ -1,5 +1,5 @@
 import BezierCurve from "./BezierCurve";
-import {GeometryTools} from "./Tools";
+import {GeometryTools} from '../tools/Tools'
 
 class Leaf {
 
@@ -71,6 +71,10 @@ class Leaf {
 
   }
 
+  /**
+   *
+   * @param ctx{CanvasRenderingContext2D}
+   */
   draw(ctx) {
     let b1 = this.bezierCurves[0];
     let b2 = this.bezierCurves[1];
@@ -84,23 +88,27 @@ class Leaf {
 
     // 叶子纹路
     // 获取两个控制点，分别相对于两条三次贝塞尔曲线的控制点的中点
-    let c1 = GeometryTools.midpoint(this.bezierCurves[0].controlPoint1, this.bezierCurves[1].controlPoint1)
-    let c2 = GeometryTools.midpoint(this.bezierCurves[0].controlPoint2, this.bezierCurves[1].controlPoint2)
-    // 路径数组
+    let c1 = GeometryTools.middot(this.bezierCurves[0].controlPoint1, this.bezierCurves[1].controlPoint1)
+    let c2 = GeometryTools.middot(this.bezierCurves[0].controlPoint2, this.bezierCurves[1].controlPoint2)
+
+    /**
+     * 路径数组
+     * @type {Array<{x:number,y:number}>}
+     */
     let ps = []
     // 贝塞尔曲线1
-    let ps1 = GeometryTools.Bezier.pointers(20,[this.bezierCurves[0].beginPointer, this.bezierCurves[0].controlPoint1,
+    let ps1 = GeometryTools.Bezier.dots(20,[this.bezierCurves[0].beginPointer, this.bezierCurves[0].controlPoint1,
       this.bezierCurves[0].controlPoint2, this.bezierCurves[0].endPointer])
     // 贝塞尔曲线2
-    let ps2 = GeometryTools.Bezier.pointers(20,[
+    let ps2 = GeometryTools.Bezier.dots(20,[
       this.bezierCurves[1].beginPointer, this.bezierCurves[1].controlPoint1,
       this.bezierCurves[1].controlPoint2, this.bezierCurves[1].endPointer])
 
     // 贝塞尔曲线3 中间那条
-    let ps3 = GeometryTools.Bezier.pointers(40,[ this.bezierCurves[1].beginPointer, c1, c2, this.bezierCurves[1].endPointer]);
+    let ps3 = GeometryTools.Bezier.dots(40,[ this.bezierCurves[1].beginPointer, c1, c2, this.bezierCurves[1].endPointer]);
 
     ps.push(...ps1, ...ps2.reverse(), ...ps3, ...ps3.reverse())
-    GeometryTools.drawByPointers({ctx: ctx, color: null, pointers: ps, mode: ''})
+    GeometryTools.drawByPointers({ctx: ctx, color: null, dots: ps, mode: null,beginPath:true})
     ps2.reverse();
     ps3.reverse();
 
