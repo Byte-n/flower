@@ -63,14 +63,14 @@ class Petal {
     ctx.fill();
     ctx.stroke();
 
-    let c1CenterP = GeometryTools.midpoint(b1.controlPoint1, b2.controlPoint1);
-    let cp1 = GeometryTools.midpoint(b1.controlPoint1, b1.controlPoint2);
-    let cp2 = GeometryTools.midpoint(b2.controlPoint1, b2.controlPoint2)
-    let cp = GeometryTools.midpoint(cp1, cp2)
+    let c1CenterP = GeometryTools.middot(b1.controlPoint1, b2.controlPoint1);
+    let cp1 = GeometryTools.middot(b1.controlPoint1, b1.controlPoint2);
+    let cp2 = GeometryTools.middot(b2.controlPoint1, b2.controlPoint2)
+    let cp = GeometryTools.middot(cp1, cp2)
 
     let p1 = cp
-    let p2 = GeometryTools.midpoint(cp1,cp)
-    let p3 = GeometryTools.midpoint(cp,cp2)
+    let p2 = GeometryTools.middot(cp1,cp)
+    let p3 = GeometryTools.middot(cp,cp2)
     ctx.beginPath();
     ctx.moveTo(b1.beginPointer.x, b1.beginPointer.y)
     ctx.quadraticCurveTo(c1CenterP.x, c1CenterP.y, p1.x, p1.y)

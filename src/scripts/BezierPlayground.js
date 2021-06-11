@@ -1,4 +1,4 @@
-import {GeometryTools} from "./tools/Tools";
+import {GeometryTools, ObjectTools} from "./tools/Tools";
 
 const Status = {
   drawing: 0,
@@ -19,7 +19,7 @@ class BezierPlayground {
                 serialNumber = false,
                 controlDot = true,
                 dot = {
-                  r: 2
+                  r: 3
                 }
               } = {}) {
 
@@ -87,6 +87,18 @@ class BezierPlayground {
     if (this.controlDots.length !== 0) {
       this.bezierDots = [this.controlDots[0]];
     }
+    this.dotsArea && this.dotsArea.val(this.controlDotsToJSON())
+    this.dotsCountSpan && this.dotsCountSpan.html(this.controlDots.length)
+  }
+
+  controlDotsToJSON() {
+    let str = ''
+    for (let i = 0; i < this.controlDots.length; i++) {
+      str += `  {"x":${this.controlDots[i].x}, "y": ${this.controlDots[i].y}},\n`
+    }
+
+
+    return `[\n${str.substring(0, str.length - 2)}\n]`
   }
 
   _data() {
@@ -105,7 +117,7 @@ class BezierPlayground {
       if (this.speed > 1) {
         this.tips("绘制完成！")
         this.speed = 1;
-        this.pauseBut && this.pauseBut.css('display', 'none')
+        this.pauseBut && this.pauseBut.hide()
         this.playgroundConfig.status = Status.finished
       }
     }
@@ -237,7 +249,7 @@ class BezierPlayground {
       // }
       if (this.playgroundConfig.status === Status.clear) {
         this.playgroundConfig.status = Status.undone;
-        this.pauseBut && this.pauseBut.css('display', 'block')
+        this.pauseBut && this.pauseBut.show()
         this.pauseButStatus(true)
         this.reset();
       }
@@ -299,28 +311,34 @@ class BezierPlayground {
     })
 
 
-    const butCSS = {
-      position: 'fixed',
-      left: '1rem',
-      width: '5.2rem'
-    }
+    this.controlPanel = $('.control');
+    this.controlBut = $('.control-but');
 
+    this.controlBut.click(function () {
+      if (self.controlBut.data('control') === true) {
+        self.controlBut.data('control', false)
+        self.controlPanel.css('transform', 'translateX(-100%)')
+        return;
+      }
 
-    this.pauseBut = $('<input type="button" value="Pause" data-status ="false">')
-      .css({
-        ...butCSS,
-        top: "3.5rem"
-      })
-      .css('display', 'none')
+      self.controlPanel.css('transform', 'translateX(0%)')
+      self.controlBut.data('control', true)
+    });
+
+    this.pauseBut = $('.pause-but')
       .click(function (e) {
         self.pauseButStatus()
       })
-    const finishBut = $('<input type="button" value="OK">')
-      .css({
-        ...butCSS,
-        top: "1rem"
-      })
+      .hide()
+    this.okBut = $('.ok-but')
       .click(function () {
+        if (self.playgroundConfig.status === Status.finished) {
+          let cs = self.controlDots;
+          self.reset()
+          self.pushControlDot(...cs)
+          self.playgroundConfig.status = Status.drawing
+          return;
+        }
         if (self.controlDots.length < 2) {
           self.tips('控制点不足两个')
           return;
@@ -329,44 +347,36 @@ class BezierPlayground {
           self.tips("正在绘制！")
         }
         self.playgroundConfig.status = Status.drawing
-        self.pauseBut.css('display', 'block')
+        self.pauseBut.show();
       })
-    const clearBut = $('<input type="button" value="Clear">')
-      .css({
-        ...butCSS,
-        top: "6rem"
-      })
+
+    this.clearBut = $('.clear-but')
       .click(function () {
         if (self.controlDots.length === 0) {
           self.tips('在我看来，此时的画板，按理来说，应该足够干净了')
           return;
         }
         self.playgroundConfig.status = Status.clear
-        self.pauseBut.css('display', 'none')
+        self.pauseBut.hide()
       })
 
-    const area = $('<textarea></textarea>')
-      .val('{\n"speed" : 0.001,\n"dot" : {\n  "r": 2\n},\n"onlyCurve": false,\n"serialNumber":false,\n"controlDot":true\n}')
-      .css({
-        ...butCSS,
-        top: "9rem",
-        width: '12rem',
-        height: '12rem',
-        padding: '1rem'
-      })
-
+    this.configArea = $('.config')
+      .val(JSON.stringify(this.config, null, 2))
       .keyup(function (e) {
         try {
-          let c = JSON.parse(area.val());
-          Object.assign(self.config, c);
-          self.tips("配置生效")
+          let c = JSON.parse(self.configArea.val());
+          if (!ObjectTools.isObjectValueEqual(self.config, c)) {
+            Object.assign(self.config, c);
+            self.tips("配置生效")
+          }
         } catch (e) {
-          console.log('参数不能被解析为JSON')
+          console.log('参数不能被解析为JSON',e)
         }
       })
+    this.dotsArea = $('.dots')
+      .val(JSON.stringify(this.controlDots, null, 2))
 
-    box.append(finishBut, self.pauseBut, clearBut, area)
-
+    this.dotsCountSpan = $('.dots-count').html(this.controlDots.length)
   }
 
   pauseButStatus(status = null) {
@@ -423,41 +433,7 @@ document.body.append(canvas);
 document.body.style.background = '#242424'
 
 
-//  LissajousCurve 曲线
-let lc = GeometryTools.LissajousCurve.instance({
-  r: window.innerHeight / 2 - 52,
-  k: 0.45,
-  // density: 3,
-  centerDot: {x: window.innerWidth / 2, y: window.innerHeight / 2}
-});
-
-function lcDraw() {
-  ctx.strokeStyle = '#fff'
-  ctx.fillStyle = '#fff'
-  ctx.beginPath()
-  let is = lc.drawNextDotPath(ctx)
-  ctx.closePath()
-  ctx.stroke()
-  ctx.fill()
-
-  if (is) {
-    window.requestAnimationFrame(lcDraw)
-  }
-}
-
-// lcDraw()
-
-
-let controlDots = [{x: 200, y: 200}, {x: 400, y: 400}, {x: 800, y: 400}, {x: 900, y: 300}, {x: 700, y: 200}];//, {x: 900, y: 300}
-controlDots = lc.dots()
-
-if (controlDots.length > 171) {
-  // controlDots.length = 171
-}
-
 let b = new BezierPlayground();
-b.pushControlDot(...controlDots)
-
 
 b.playground(canvas)
 

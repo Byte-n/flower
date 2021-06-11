@@ -9,7 +9,5 @@ $(function () {
     fixedEndpoint: false
   });
   // t.draw();
-
-
 })
 

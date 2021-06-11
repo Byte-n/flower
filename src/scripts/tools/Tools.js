@@ -20,8 +20,43 @@ export const MathTools = {
   }
 }
 
+export const ObjectTools = {
+  /**
+   *
+   * @param a 对象1
+   * @param b 对象2
+   * @return {boolean}
+   */
+  isObjectValueEqual(a, b) {
+    //取对象a和b的属性名
+    let aProps = Object.getOwnPropertyNames(a);
+    let bProps = Object.getOwnPropertyNames(b);
+    //判断属性名的length是否一致
+    if (aProps.length !== bProps.length) {
+      return false;
+    }
+    let propName, is;
+    //循环取出属性名，再判断属性值是否一致
+    for (let i = 0; i < aProps.length; i++) {
+      propName = aProps[i];
+      if (typeof a[propName] === 'object') {
+        is = this.isObjectValueEqual(a[propName], b[propName])
+        if(!is){
+          return is;
+        }
+      } else {
+        if (a[propName] !== b[propName]) {
+          return false;
+        }
+      }
+
+    }
+    return true;
+  }
+}
+
 /**
- * @classdesc Lissajous曲线
+ * Lissajous曲线
  * @class
  */
 class LissajousCurve {
@@ -29,25 +64,14 @@ class LissajousCurve {
    *
    * <br>@param r?{number} 半径
    * <br>@param k?{number}  0~1
-   * <br>@param density?{number} 点密度，数值越大，点越多 默认 23
+   * <br>@param density?{number} 点密度，数值越大，点越多。默认使用理论推导值
    * <br>@param centerDot?{{x:number,y:number}|null} 中点
    */
   constructor({r, k, density, centerDot} = {}) {
     this._init({r, k, density, centerDot});
   }
 
-  /**
-   *
-   * <br>@param r?{number} 半径
-   * <br>@param k?{number}  0~1
-   * <br>@param density?{number} 点密度，数值越大，点越多 默认 23
-   * <br>@param centerDot?{{x:number,y:number}|null} 中点
-   * @private
-   */
-  _init({r = 200, k = 0.8, density, centerDot = null} = {}) {
-    this.centerDots = []
-    this._dots = [];
-
+  setConfig({r = 200, k = 0.8, density, centerDot = null} = {}) {
     this.r = r;
     if (centerDot && centerDot.x && centerDot.y) {
       this.centerDot = centerDot
@@ -71,6 +95,21 @@ class LissajousCurve {
     this.count = 0;
   }
 
+
+  /**
+   *
+   * <br>@param r?{number} 半径
+   * <br>@param k?{number}  0~1
+   * <br>@param density?{number} 点密度，数值越大，点越多。默认使用理论推导值
+   * <br>@param centerDot?{{x:number,y:number}|null} 中点
+   * @private
+   */
+  _init({r = 200, k = 0.8, density, centerDot = null} = {}) {
+    this.setConfig({r, k, density, centerDot})
+    this.centerDots = []
+    this._dots = [];
+  }
+
   /**
    *
    * @return {null|{x: number, y: number}}
@@ -85,7 +124,7 @@ class LissajousCurve {
     let y = this.centerDot.y + this.r * Math.sin(this._speed * this.dig);
     let d = {x, y};
 
-    if (Math.asin(d.x - this.centerDot.x) <= 0.000001 && Math.asin(d.y - this.centerDot.y) <= 0.000001) {
+    if (Math.asin(d.x - this.centerDot.x) <= 0.001 && Math.asin(d.y - this.centerDot.y) <= 0.001) {
       this.centerDots.push(d)
     }
     return d
@@ -94,22 +133,19 @@ class LissajousCurve {
   /**
    *
    * <br>@param ctx{CanvasRenderingContext2D}
-   * @return {boolean} true: 不是最后一个点。 false: 最后一个点
+   * @return {{x:number,y:number} | null} 当前点
    */
   drawNextDotPath(ctx) {
     let d = this.nextDot();
     if (!d) {
-      return false;
+      return null;
     }
     this.currentDot = d;
     this._dots.push(d)
-    let r = 1;
-    ctx.moveTo(this.currentDot.x + r, this.currentDot.y)
-    ctx.arc(this.currentDot.x, this.currentDot.y, r, 0, 2 * Math.PI);
     ctx.moveTo(this.previousDot.x, this.previousDot.y)
     ctx.lineTo(this.currentDot.x, this.currentDot.y)
     this.previousDot = this.currentDot
-    return true;
+    return d;
   }
 
   /**
@@ -132,14 +168,14 @@ class LissajousCurve {
    *
    * <br>@param r?{number} 半径
    * <br>@param k?{number}  0~1
-   * <br>@param density?{number} 点密度，数值越大，点越多 默认 23
+   * <br>@param density?{number} 点密度，数值越大，点越多。默认使用理论推导值
    * <br>@param centerDot?{{x:number,y:number}|null} 中点
    */
   reset({r, k, density, centerDot} = {}) {
     this._init({r, k, density, centerDot})
     this._speed = 0;
-    this.centerDots = [];
-    this._dots = []
+    this.centerDots = [this.centerDot];
+    this._dots = [this.centerDot];
   }
 }
 
@@ -151,7 +187,7 @@ export const GeometryTools = {
      * <br>@param r{number} 半径
      * <br>@param k?{number}  0~1
      * <br>@param centerDot?{{x:number,y:number}} 中点
-     * <br>@param density?{number} 点密度，数值越大，点越多 默认 23
+     * <br>@param density?{number} 点密度，数值越大，点越多。默认使用理论推导值
      * @return {Array<{x:number,y:number}>}
      */
     dots({r, k, density, centerDot} = {}) {
@@ -162,7 +198,7 @@ export const GeometryTools = {
      * <br>@param r{number} 半径
      * <br>@param k?{number}  0~1
      * <br>@param centerDot?{{x:number,y:number}} 中点
-     * <br>@param density?{number} 点密度，数值越大，点越多 默认 23
+     * <br>@param density?{number} 点密度，数值越大，点越多。默认使用理论推导值
      * @return {LissajousCurve}
      */
     instance({r, k, density, centerDot} = {}) {
@@ -170,8 +206,6 @@ export const GeometryTools = {
       return this._;
     }
   },
-
-
   /**
    * @desc 贝塞尔曲线算法
    */
@@ -429,6 +463,10 @@ export const GeometryTools = {
         r: 2
       }
     } = config
+
+    if (!dots.length || dots.length === 0) {
+      return;
+    }
 
     if (beginPath === true) {
       ctx.save();
