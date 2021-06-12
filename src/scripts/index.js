@@ -8,6 +8,6 @@ $(function () {
     dynamic: true,
     fixedEndpoint: false
   });
-  // t.draw();
+  t.draw();
 })
 
