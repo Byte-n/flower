@@ -150,7 +150,6 @@ function pauseButStatus(s = null) {
   }
 }
 
-
 function lcDraw() {
   ctx.clearRect(0, 0, window.innerWidth, window.innerHeight)
   if (status === Status.undone) {
@@ -160,7 +159,7 @@ function lcDraw() {
 
   ctx.strokeStyle = '#fff'
 
-  GeometryTools.drawByPointers({
+  GeometryTools.drawByDots({
     ctx: ctx,
     dots: lc._dots,
     color: '#fff',
@@ -206,5 +205,6 @@ function lcDraw() {
 
   window.requestAnimationFrame(lcDraw)
 }
-
+status = Status.drawing
+pauseBut.show();
 lcDraw()

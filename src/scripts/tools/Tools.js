@@ -213,7 +213,7 @@ export const GeometryTools = {
     /**
      * 获取贝塞尔曲线点坐标
      * <br>@param amount 坐标点的个数
-     * <br>@param dots{Array<{x:number,y:number}>}  控制点
+     * <br>@param dot{Array<{x:number,y:number}>}  控制点
      * @return {Array<{x:number,y:number}>}
      */
     dots(amount, dots) {
@@ -237,7 +237,7 @@ export const GeometryTools = {
     /**
      *
      * <br>@param t{number} 参数t / 进度  最大值 1
-     * <br>@param dots{Array<{x: number, y: number}>}  控制点
+     * <br>@param dot{Array<{x: number, y: number}>}  控制点
      * @return {{x: number, y: number}}
      * @private
      */
@@ -269,7 +269,7 @@ export const GeometryTools = {
      * <br>@param r 随机区域的半径
      * @return {{x: number, y: number}}
      */
-    dots(x_, y_, r) {
+    dot(x_, y_, r) {
       let x, y;
       if (Math.random() < 0.5) {
         x = Math.random() * r;
@@ -356,7 +356,7 @@ export const GeometryTools = {
 
     let N = polygon.length;
     let boundOrVertex = true; //如果点位于多边形的顶点或边上，也算做点在多边形内，直接返回true
-    let intersectCount = 0; //cross points count of x
+    let intersectCount = 0; //cross dots count of x
     let precision = 2e-10; //浮点类型计算时候与0比较时候的容差
     let p1, p2; //neighbour bound vertices
     let p = dot; //测试点
@@ -370,7 +370,7 @@ export const GeometryTools = {
       p2 = polygon[i % N]; //right vertex
       if (p.y < Math.min(p1.y, p2.y) || p.y > Math.max(p1.y, p2.y)) { //ray is outside of our interests
         p1 = p2;
-        continue; //next ray left point
+        continue; //next ray left dot
       }
 
       if (p.y > Math.min(p1.y, p2.y) && p.y < Math.max(p1.y, p2.y)) { //ray is crossing over by the algorithm (common part of)
@@ -385,8 +385,8 @@ export const GeometryTools = {
             } else { //before ray
               ++intersectCount;
             }
-          } else { //cross point on the left side
-            let xin_ters = (p.y - p1.y) * (p2.x - p1.x) / (p2.y - p1.y) + p1.x; //cross point of x
+          } else { //cross dot on the left side
+            let xin_ters = (p.y - p1.y) * (p2.x - p1.x) / (p2.y - p1.y) + p1.x; //cross dot of x
             if (Math.abs(p.x - xin_ters) < precision) { //overlies on a ray
               return boundOrVertex;
             }
@@ -406,7 +406,7 @@ export const GeometryTools = {
           }
         }
       }
-      p1 = p2; //next ray left point
+      p1 = p2; //next ray left dot
     }
 
     return intersectCount % 2 !== 0;
@@ -415,7 +415,7 @@ export const GeometryTools = {
   /**
    * 水平翻转图形
    * <br>@param centerDot {{x: number, y: number}} 中心点
-   * <br>@param dots {{x: number, y: number}[]}
+   * <br>@param dot {{x: number, y: number}[]}
    * @return  {Array<{x: number, y: number}>}
    */
   reversalX(centerDot, dots) {
@@ -438,7 +438,7 @@ export const GeometryTools = {
    * 根据点坐标集描边\填充
    * <br>ctx    画板
    * <br>color  颜色
-   * <br>dots   点集合
+   * <br>dot   点集合
    * <br>mode   ''：会闭合路径。null:不会进行任何操作。默认:'stroke'
    * <br>beginPath  是否开始新的路径
    *
@@ -448,17 +448,17 @@ export const GeometryTools = {
    *   color: string | CanvasGradient | CanvasPattern |null,
    *   mode: 'stroke'|'fill'|'fill-stroke'|''|null,
    *   beginPath: boolean | null,
-   *   dot?: {
+   *   dotConfig?: {
    *    enabled: boolean,
    *    r: number
    *  }
    * }}
    */
-  drawByPointers(config) {
+  drawByDots(config) {
     let {
       dots,
       ctx, color, mode = 'stroke', beginPath = true,
-      dot = {
+      dotConfig = {
         enabled: false,
         r: 2
       }
@@ -479,10 +479,10 @@ export const GeometryTools = {
     for (let i = 0; i < len; i++) {
       ctx.lineTo(dots[i].x, dots[i].y);
 
-      if (dot && dot.enabled === true) {
+      if (dotConfig && dotConfig.enabled === true) {
         // 移动到圆上
-        ctx.moveTo(dots[i].x + dot.r, dots[i].y);
-        ctx.arc(dots[i].x, dots[i].y, dot.r, 0, Math.PI * 2)
+        ctx.moveTo(dots[i].x + dotConfig.r, dots[i].y);
+        ctx.arc(dots[i].x, dots[i].y, dotConfig.r, 0, Math.PI * 2)
         // 移动回圆心
         ctx.moveTo(dots[i].x, dots[i].y);
       }
@@ -516,7 +516,7 @@ export const GeometryTools = {
 
 
   /**
-   * 获取targetPointer 相对于centerPointer 旋转  angle 弧度以后的位置坐标
+   * 获取targetDot 相对于centerDot 旋转  angle 弧度以后的位置坐标
    * <br>@param centerDot{{x: number, y: number}} 原点
    * <br>@param targetDot{{x: number, y: number}}   目标点
    * <br>@param angle{number} 弧度
@@ -623,4 +623,4 @@ export const GeometryTools = {
 }
 
 
-export default {GeometryTools};
+

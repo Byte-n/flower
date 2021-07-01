@@ -1,10 +1,9 @@
 import BezierCurveFlower from './flower/BezierCurveFlower'
 
-import {GeometryTools} from "./tools/Tools";
 
 $(function () {
   let t = new BezierCurveFlower({
-    r: 720,
+    r: window.innerHeight < window.innerWidth ? window.innerHeight / 2 : window.innerWidth / 2,
     dynamic: true,
     fixedEndpoint: false
   });

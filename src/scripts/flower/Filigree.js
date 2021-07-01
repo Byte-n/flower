@@ -27,7 +27,7 @@ class Filigree {
           beginPointer: config.beginPointer,
           xr: config.r / 3,
           yr: (config.r / 5) * (Math.random() < 0.5 ? 1 : -2),
-          endPointer: GeometryTools.Random.dots(p.x, p.y, config.r / 3),
+          endPointer: GeometryTools.Random.dot(p.x, p.y, config.r / 3),
           speed: config.speed,
           c: config.c
         })

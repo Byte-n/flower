@@ -108,7 +108,7 @@ class Leaf {
     let ps3 = GeometryTools.Bezier.dots(40,[ this.bezierCurves[1].beginPointer, c1, c2, this.bezierCurves[1].endPointer]);
 
     ps.push(...ps1, ...ps2.reverse(), ...ps3, ...ps3.reverse())
-    GeometryTools.drawByPointers({ctx: ctx, color: null, dots: ps, mode: null,beginPath:true})
+    GeometryTools.drawByDots({ctx: ctx, color: null, dots: ps, mode: null,beginPath:true})
     ps2.reverse();
     ps3.reverse();
 

@@ -221,7 +221,7 @@ class BezierPlayground {
 
     // 绘制曲线
     if (this.playgroundConfig.status === Status.finished) {
-      GeometryTools.drawByPointers({
+      GeometryTools.drawByDots({
         ctx: ctx,
         dots: GeometryTools.Bezier.dots(100 * this.controlDots.length, this.controlDots),
         color: 'red',
@@ -230,7 +230,7 @@ class BezierPlayground {
     } else {
       ctx.lineWidth = 1
       // 绘制曲线
-      this.bezierDots.length && GeometryTools.drawByPointers(
+      this.bezierDots.length && GeometryTools.drawByDots(
         {
           ctx: ctx,
           color: 'red',

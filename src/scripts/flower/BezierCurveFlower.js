@@ -10,6 +10,7 @@ class BezierCurveFlower {
    * 如果key对应的参数是一个对象，则需要传入该对象的全部参数。因为覆盖默认值使用的是Object.assign
    *
    * @param config-{null}     配置参数
+   * @param config.box-{null|string|Element}  存放画板的盒子
    * @param config.canvas-{null|string|Element}  画板
    * @param config.x{number} X坐标
    * @param config.y-{number} Y坐标
@@ -19,6 +20,7 @@ class BezierCurveFlower {
    * @param config.dynamic-{boolean} 是否是动态的
    *
    * @param config{{
+   *   box: null|string|Element ,
    *   r: number,
    *   x: number,
    *   y:number,
@@ -47,7 +49,12 @@ class BezierCurveFlower {
    * }}
    */
   constructor(config) {
-    this.box = document.body;
+    this.enabled = true;
+    this.box = null;
+    if (config ){
+      this.box =  config.box || document.body
+    }
+
     if (config && config.canvas) {
       this.canvas = $(config.canvas)[0];
     } else {
@@ -65,7 +72,7 @@ class BezierCurveFlower {
     this.ctx = this.canvas.getContext('2d');
 
     this.config = {
-      r: 100,
+      r: 230,
       x: 0,
       y: 0,
       speed: 0.5,
@@ -95,11 +102,12 @@ class BezierCurveFlower {
 
     Object.assign(this.config, config);
 
-    this.config.r /= 4
+    this.config.r /= 2
 
     this.petalR = this.config.r * 1.5;
     this.leafR = this.config.r * 2;
     this.filigreeR = this.config.r * 0.75;
+
     // 获取圆上的点
     this.petalEndPointers = GeometryTools.Circle.dots(this.config.x, this.config.y, this.petalR, this.config.petal.amount);
     this.leafPointers = GeometryTools.Circle.dots(this.config.x, this.config.y, this.leafR, this.config.leaf.amount);
@@ -160,13 +168,14 @@ class BezierCurveFlower {
   }
 
   draw() {
+    if (!this.enabled){
+      return;
+    }
     this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
-
-
     // 背景
     if (this.config.bg.enabled) {
       this.ctx.lineWidth = 1
-      GeometryTools.drawByPointers(
+      GeometryTools.drawByDots(
         {
           ctx: this.ctx,
           color: this.config.bg.color,
@@ -193,7 +202,6 @@ class BezierCurveFlower {
         this.leafs[i].draw(this.ctx)
       }
     }
-
 
     if (this.config.petal.enabled) {
       // 花瓣渐变填充
@@ -231,8 +239,6 @@ class BezierCurveFlower {
       }
 
     }
-    // Test
-
 
     // 动态
     if (this.config.dynamic === true) {
@@ -240,6 +246,15 @@ class BezierCurveFlower {
     }
   }
 
+  stop(){
+    this.enabled = false;
+    window.cancelAnimationFrame(this.animationID)
+  }
+
+  start(){
+    this.enabled = true;
+    this.draw()
+  }
 }
 
 export default BezierCurveFlower;
