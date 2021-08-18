@@ -8,8 +8,6 @@ let distPath = __dirname + '/dist';
 module.exports = {
     entry: { // 需要被打包的js文件路径及文件名
         './scripts/index': './src/scripts/index.js',
-        './scripts/BezierPlayground': './src/scripts/BezierPlayground.js',
-        './scripts/LissajousPlayground': './src/scripts/LissajousPlayground.js',
     },
     output: {
         path: distPath,    // 打包输出的目标文件的绝对路径（其中__dirname为当前目录的绝对路径）
@@ -29,7 +27,7 @@ module.exports = {
         historyApiFallback: true,   //是否跳转到index.html
         inline: true,   //源文件改变时刷新页面
         // port: 8086, //端口号，默认8080
-        index: "lissajous-curve.html" // 服务器主页名称
+        index: "index.html" // 服务器主页名称
     },
     plugins: [
         new htmlWebpackPlugin({ //输出html文件1
@@ -38,16 +36,6 @@ module.exports = {
             filename: './index.html',     //生成html文件的文件名，默认是index.html
             template: './src/index.html',     //本地html文件模板的地址
             chunks: ['./scripts/index'] // 与entry 出对应的键值对的Key一致
-        }),
-        new htmlWebpackPlugin({
-            filename: './bezier-curve.html',
-            template: './src/bezier-curve.html',
-            chunks: ['./scripts/BezierPlayground']
-        }),
-        new htmlWebpackPlugin({
-            filename: './lissajous-curve.html',
-            template: './src/lissajous-curve.html',
-            chunks: ['./scripts/LissajousPlayground']
         }),
         // 全局变量设置
         new webpack.ProvidePlugin({
