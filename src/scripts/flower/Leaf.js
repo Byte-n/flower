@@ -16,8 +16,8 @@ class Leaf {
    *   r:number,
    *   speed:number,
    *   c:number,
-   *   dynamic: boolean,
-   *   fixedEndpoint: boolean,
+   *   dynamic?: boolean,
+   *   fixedEndpoint?: boolean,
    * }}
    */
   constructor(config) {
@@ -126,7 +126,6 @@ class Leaf {
     ctx.closePath();
     ctx.stroke();
 
-
     if (this.config.dynamic === true) {
       let ep = b1.endPointer;
       if (!this.config.fixedEndpoint) {
@@ -135,8 +134,6 @@ class Leaf {
       b1.refresh(ctx, true, false, ep);
       b2.refresh(ctx, true, false, ep);
     }
-
-    // this.bezierCurves[0].drawDebug(ctx)
   }
 }
 

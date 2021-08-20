@@ -1,4 +1,4 @@
-let webpack = require('webpack');
+// let webpack = require('webpack');
 const CopyWebpackPlugin = require('copy-webpack-plugin');
 const htmlWebpackPlugin = require('html-webpack-plugin');
 const CleanCSS = require('clean-css');
@@ -37,12 +37,12 @@ module.exports = {
             template: './src/index.html',     //本地html文件模板的地址
             chunks: ['./scripts/index'] // 与entry 出对应的键值对的Key一致
         }),
-        // 全局变量设置
-        new webpack.ProvidePlugin({
-            $: "jquery",
-            jQuery: "jquery",
-            "window.jQuery": "jquery"
-        }),
+        // // 全局变量设置
+        // new webpack.ProvidePlugin({
+        //     $: "jquery",
+        //     jQuery: "jquery",
+        //     "window.jQuery": "jquery"
+        // }),
         //静态文件处理
         new CopyWebpackPlugin([
             {

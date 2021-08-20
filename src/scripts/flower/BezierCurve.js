@@ -23,11 +23,11 @@ class BezierCurve {
    *    },
    *    xr: number,
    *    yr: number,
-   *    speed: number,
-   *    c: number,
-   *    randomControlPointer1: (function(BezierCurve) : {x:number,y:number}),
-   *    randomControlPointer2: (function(BezierCurve) : {x:number,y:number}),
-   *    randomEndPointer: (function(BezierCurve) : {x:number,y:number})
+   *    speed?: number,
+   *    c?: number,
+   *    randomControlPointer1?: (function(BezierCurve) : {x:number,y:number}),
+   *    randomControlPointer2?: (function(BezierCurve) : {x:number,y:number}),
+   *    randomEndPointer?: (function(BezierCurve) : {x:number,y:number})
    *  }}
    */
   constructor(config_) {
@@ -132,7 +132,6 @@ class BezierCurve {
    * 过渡
    * @param ctx
    * @param endPointer_
-   * @param debug
    */
   transition(ctx, endPointer_) {
     if (

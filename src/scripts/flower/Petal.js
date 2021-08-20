@@ -20,8 +20,8 @@ class Petal {
    *   r:number,
    *   speed:number,
    *   c:number,
-   *   dynamic: boolean,
-   *   fixedEndpoint: boolean,
+   *   dynamic?: boolean,
+   *   fixedEndpoint?: boolean,
    * }}
    */
   constructor(config) {

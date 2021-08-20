@@ -1,7 +1,7 @@
 import {GeometryTools} from '../tools/Tools'
 import BezierCurve from './BezierCurve'
 
-class Filigree {
+class Filigrees {
   /**
    *
    * @param config{{
@@ -74,4 +74,4 @@ class Filigree {
   }
 }
 
-export default Filigree;
+export default Filigrees;
