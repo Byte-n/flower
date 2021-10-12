@@ -151,9 +151,9 @@ class BezierCurve {
       this.controlPoint2_ = this.getRandomControlPointer2();
       this.endPointer_ = this.getRandomEndPointer();
     } else {
-      this.controlPoint1 = GeometryTools.moveDot(this.controlPoint1, this.controlPoint1_, this.speed, this.c);
-      this.controlPoint2 = GeometryTools.moveDot(this.controlPoint2, this.controlPoint2_, this.speed, this.c);
-      this.endPointer = GeometryTools.moveDot(this.endPointer, endPointer_, this.speed / 6, this.c / 5);
+      GeometryTools.moveDot(this.controlPoint1, this.controlPoint1_, this.speed, this.c);
+      GeometryTools.moveDot(this.controlPoint2, this.controlPoint2_, this.speed, this.c);
+      GeometryTools.moveDot(this.endPointer, endPointer_, this.speed / 6, this.c / 5);
     }
   }
 

@@ -583,13 +583,12 @@ export const GeometryTools = {
   },
 
   /**
-   *
-   * oldP点向newP点步进speed个距离。如果两者之间，水平、垂直方向上，小于c，则对应方向上不会发生变化
+   * <br>oldP点向newP点步进speed个距离。如果两者之间，水平、垂直方向上，小于c，则对应方向上不会发生变化
    * <br>@param oldDot  旧的点
    * <br>@param newDot  新的点
    * <br>@param speed 步进距离
    * <br>@param c     水平方向和垂直方向允许的最小间隔
-   * @return {{x: number, y: number}} 步进以后的点
+   * @return {{x: number, y: number}} 步进以后的一个新点（这是一个新的对象）
    */
   moveDot(oldDot, newDot, speed, c) {
     if (Math.abs(oldDot.x - newDot.x) > c) {
@@ -607,7 +606,7 @@ export const GeometryTools = {
         oldDot.y -= speed;
       }
     }
-    return oldDot;
+    return {x:oldDot.x,y:oldDot.y};
   },
 
   /**
