@@ -1,7 +1,8 @@
-import {GeometryTools} from '../tools/Tools'
+import {GeometryTools, AnimationFrameTool} from '../tools/Tools'
 import Filigrees from "./Filigrees";
 import Petal from "./Petal";
 import Leaf from "./Leaf";
+import BezierCurve from "./BezierCurve";
 
 class BezierCurveFlower {
   /**
@@ -59,8 +60,8 @@ class BezierCurveFlower {
 
     // default values
     this.config = {
-      speed: 0.5,
-      c: 0.5,
+      speed: 1,
+      c: 1,
       dynamic: true,
       fixedEndpoint: false,
       bg: {
@@ -103,12 +104,16 @@ class BezierCurveFlower {
     this.petals = [];
     this.leafs = [];
     let len;
+    this._debug = {
+      enabled: this.config._debug,
+      bzs: []
+    }
 
     // 创建花瓣
     if (this.config.petal.enabled) {
       len = this.petalEndPointers.length;
       for (let i = 1; i < len + 1; i++) {
-        this.petals.push(new Petal({
+        let petal = new Petal({
           beginPointer: {
             x: this.config.x,
             y: this.config.y
@@ -119,7 +124,9 @@ class BezierCurveFlower {
           c: this.config.c,
           dynamic: this.config.dynamic,
           fixedEndpoint: this.config.fixedEndpoint
-        }))
+        });
+        this.petals.push(petal)
+        this._debug && this._debug.bzs.push(...petal.bezierCurves)
       }
     }
 
@@ -127,7 +134,7 @@ class BezierCurveFlower {
     if (this.config.leaf.enabled) {
       len = this.leafPointers.length;
       for (let i = 0; i < len; i += 1) {
-        this.leafs.push(new Leaf({
+        let leaf = new Leaf({
           beginPointer: {
             x: this.config.x,
             y: this.config.y
@@ -138,7 +145,9 @@ class BezierCurveFlower {
           c: this.config.c,
           dynamic: this.config.dynamic,
           fixedEndpoint: this.config.fixedEndpoint
-        }))
+        });
+        this.leafs.push(leaf)
+        this._debug && this._debug.bzs.push(...leaf.bezierCurves)
       }
     }
 
@@ -155,10 +164,11 @@ class BezierCurveFlower {
         ...this.config.filigree
       })
     )
-
+    // this._debug && this.filigrees
+    // && this._debug.bzs.push(...this.filigrees.filigrees)
   }
 
-  draw() {
+  _draw() {
     if (!this.enabled) {
       return;
     }
@@ -178,6 +188,7 @@ class BezierCurveFlower {
     }
 
     let f;
+    // 叶子处理
     if (this.leafs.length) {
       f = this.ctx.createRadialGradient(
         this.config.x, this.config.y, 0,
@@ -197,6 +208,7 @@ class BezierCurveFlower {
       }
     }
 
+    // 花瓣处理
     if (this.petals.length) {
       // 花瓣渐变填充
       f = this.ctx.createRadialGradient(
@@ -216,6 +228,7 @@ class BezierCurveFlower {
       }
     }
 
+    // 花丝处理
     if (this.filigrees instanceof Filigrees) {
       // 渐变花丝填充
       f = this.ctx.createRadialGradient(
@@ -231,20 +244,36 @@ class BezierCurveFlower {
       this.filigrees.draw(this.ctx, 'rgba(248,182,103,0.8)')
     }
 
-    // 动态
-    if (this.config.dynamic === true) {
-      this.requestAnimationFramID = window.requestAnimationFrame(this.draw.bind(this));
+    //debug查看控制点处理
+    if (this._debug.enabled) {
+      for (let bz of this._debug.bzs) {
+        BezierCurve.prototype.drawDebugDot(this.ctx, bz)
+      }
     }
+
+    // // 动态
+    // if (this.config.dynamic === true) {
+    //   this.requestAnimationFramID = window.requestAnimationFrame(this.draw.bind(this));
+    // }
   }
 
   stop() {
     this.enabled = false;
-    window.cancelAnimationFrame(this.requestAnimationFramID)
+    this._af.stop()
+    // window.cancelAnimationFrame(this.requestAnimationFramID)
   }
 
   start() {
     this.enabled = true;
-    this.draw()
+    // 动态
+    if (this.config.dynamic === true) {
+      if (!this._af){
+        this._af=AnimationFrameTool.create(30, this._draw.bind(this))
+      }
+      this._af.start()
+    } else {
+      this._draw()
+    }
   }
 }
 

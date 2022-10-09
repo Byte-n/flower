@@ -145,7 +145,7 @@ class BezierCurve {
       &&
       Math.abs(endPointer_.x - endPointer_.x) < this.c
       &&
-      Math.abs(endPointer_.y - endPointer_.y) < this.c
+      Math.abs(endPointer_.y - endPointer_.y) < this.c * 2
     ) {
       this.controlPoint1_ = this.getRandomControlPointer1();
       this.controlPoint2_ = this.getRandomControlPointer2();
@@ -162,6 +162,7 @@ class BezierCurve {
    * @param ctx
    */
   drawPath(ctx) {
+    // this.drawDebug(ctx)
     // 起点
     ctx.moveTo(this.beginPointer.x, this.beginPointer.y);
     ctx.bezierCurveTo(
@@ -173,49 +174,49 @@ class BezierCurve {
       this.endPointer.x, this.endPointer.y,
     );
   }
+}
 
-  drawDebug(ctx){
+BezierCurve.prototype.drawDebugDot = function (ctx, bz) {
 
-    ctx.beginPath();
-    ctx.fillStyle = "#0093ff";
+  ctx.beginPath();
+  ctx.fillStyle = "#0093ff";
 
-    let dotR = 5;
-    ctx.moveTo(this.controlPoint1_.x, this.controlPoint1_.y);
-    ctx.arc(this.controlPoint1_.x, this.controlPoint1_.y, dotR, 0, dotR * Math.PI)
+  let dotR = 5;
+  ctx.moveTo(bz.controlPoint1_.x, bz.controlPoint1_.y);
+  ctx.arc(bz.controlPoint1_.x, bz.controlPoint1_.y, dotR, 0, dotR * Math.PI)
 
-    ctx.moveTo(this.controlPoint2_.x, this.controlPoint2_.y);
-    ctx.arc(this.controlPoint2_.x, this.controlPoint2_.y, dotR, 0, dotR * Math.PI)
-    ctx.closePath();
-    ctx.fill();
+  ctx.moveTo(bz.controlPoint2_.x, bz.controlPoint2_.y);
+  ctx.arc(bz.controlPoint2_.x, bz.controlPoint2_.y, dotR, 0, dotR * Math.PI)
+  ctx.closePath();
+  ctx.fill();
 
-    ctx.beginPath();
-    ctx.fillStyle = "#ff0000";
-    ctx.moveTo(this.beginPointer.x, this.beginPointer.y);
-    ctx.arc(this.beginPointer.x, this.beginPointer.y, dotR, 0, dotR * Math.PI)
+  ctx.beginPath();
+  ctx.fillStyle = "#ff0000";
+  ctx.moveTo(bz.beginPointer.x, bz.beginPointer.y);
+  ctx.arc(bz.beginPointer.x, bz.beginPointer.y, dotR, 0, dotR * Math.PI)
 
 
-    ctx.moveTo(this.controlPoint1.x, this.controlPoint1.y);
-    ctx.arc(this.controlPoint1.x, this.controlPoint1.y, dotR, 0, dotR * Math.PI)
+  ctx.moveTo(bz.controlPoint1.x, bz.controlPoint1.y);
+  ctx.arc(bz.controlPoint1.x, bz.controlPoint1.y, dotR, 0, dotR * Math.PI)
 
-    ctx.moveTo(this.controlPoint2.x, this.controlPoint2.y);
-    ctx.arc(this.controlPoint2.x, this.controlPoint2.y, dotR, 0, dotR * Math.PI)
-    ctx.closePath();
-    ctx.fill();
+  ctx.moveTo(bz.controlPoint2.x, bz.controlPoint2.y);
+  ctx.arc(bz.controlPoint2.x, bz.controlPoint2.y, dotR, 0, dotR * Math.PI)
+  ctx.closePath();
+  ctx.fill();
 
-    ctx.beginPath();
-    ctx.fillStyle = "#fcc900";
-    ctx.moveTo(this.endPointer.x, this.endPointer.y);
-    ctx.arc(this.endPointer.x, this.endPointer.y, dotR, 0, dotR * Math.PI)
-    ctx.closePath();
-    ctx.fill();
+  ctx.beginPath();
+  ctx.fillStyle = "#0020ff";
+  ctx.moveTo(bz.endPointer.x, bz.endPointer.y);
+  ctx.arc(bz.endPointer.x, bz.endPointer.y, dotR, 0, dotR * Math.PI)
+  ctx.closePath();
+  ctx.fill();
 
-    ctx.beginPath();
-    ctx.strokeStyle = "#1bff00";
-    ctx.moveTo(this.beginPointer.x, this.beginPointer.y);
-    ctx.lineTo(this.endPointer.x, this.endPointer.y);
-
-    ctx.stroke();
-  }
+  // ctx.beginPath();
+  // ctx.strokeStyle = "#ffffff";
+  // ctx.moveTo(bz.beginPointer.x, bz.beginPointer.y);
+  // ctx.lineTo(bz.endPointer.x, bz.endPointer.y);
+  // ctx.closePath();
+  // ctx.stroke();
 }
 
 export default BezierCurve;

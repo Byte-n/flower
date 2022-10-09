@@ -41,7 +41,7 @@ export const ObjectTools = {
       propName = aProps[i];
       if (typeof a[propName] === 'object') {
         is = this.isObjectValueEqual(a[propName], b[propName])
-        if(!is){
+        if (!is) {
           return is;
         }
       } else {
@@ -469,7 +469,6 @@ export const GeometryTools = {
     }
 
     if (beginPath === true) {
-      ctx.save();
       ctx.beginPath();
     }
 
@@ -587,26 +586,19 @@ export const GeometryTools = {
    * <br>@param oldDot  旧的点
    * <br>@param newDot  新的点
    * <br>@param speed 步进距离
-   * <br>@param c     水平方向和垂直方向允许的最小间隔
-   * @return {{x: number, y: number}} 步进以后的一个新点（这是一个新的对象）
    */
-  moveDot(oldDot, newDot, speed, c) {
-    if (Math.abs(oldDot.x - newDot.x) > c) {
-      if (newDot.x > oldDot.x) {
-        oldDot.x += speed;
-      } else {
-        oldDot.x -= speed;
-      }
+  moveDot(oldDot, newDot, speed) {
+    if (newDot.x > oldDot.x) {
+      oldDot.x += speed;
+    } else {
+      oldDot.x -= speed;
     }
-
-    if (Math.abs(oldDot.y - newDot.y) > c) {
-      if (newDot.y > oldDot.y) {
-        oldDot.y += speed;
-      } else {
-        oldDot.y -= speed;
-      }
+    if (newDot.y > oldDot.y) {
+      oldDot.y += speed;
+    } else {
+      oldDot.y -= speed;
     }
-    return {x:oldDot.x,y:oldDot.y};
+    return {x: oldDot.x, y: oldDot.y};
   },
 
   /**
@@ -621,5 +613,55 @@ export const GeometryTools = {
   }
 }
 
+export const AnimationFrameTool = {
 
+  /**
+   *
+   * @param fps  fps
+   * @param _draw 绘制函数
+   */
+  create(fps = 30, _draw) {
+    let now;
+    let then = Date.now();
+    let interval = 1000 / fps;
+    let delta;
+    requestAnimationFrame = window.requestAnimationFrame || window.mozRequestAnimationFrame || window.webkitRequestAnimationFrame || window.msRequestAnimationFrame;
+    let stop = false;
+    let drawFun = _draw;
+
+    function tick() {
+      if (stop) {
+        return;
+      }
+      if (window.requestAnimationFrame) {
+        requestAnimationFrame(tick);
+        now = Date.now();
+        delta = now - then;
+        if (delta > interval) {
+          /*
+          这里不能简单then=now，否则还会出现上边简单做法的细微时间差问题。
+          例如fps=10，每帧100ms，而现在每16ms（60fps）执行一次draw。16*7=112>100，
+          需要7次才实际绘制一次。这个情况下，实际10帧需要112*10=1120ms>1000ms才绘制完成。
+           */
+          then = now - (delta % interval);
+          drawFun();
+        }
+      } else {
+        setTimeout(tick, interval);
+        drawFun();
+      }
+    }
+
+    return {
+      stop() {
+        stop = true;
+      },
+      start(_draw = undefined) {
+        typeof _draw === 'function' && (drawFun = _draw)
+        stop = false;
+        tick()
+      },
+    }
+  }
+}
 
