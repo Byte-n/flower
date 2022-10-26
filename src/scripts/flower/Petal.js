@@ -18,8 +18,7 @@ class Petal {
    *     y:number
    *   },
    *   r:number,
-   *   speed:number,
-   *   c:number,
+   *   pIncrement:number,
    *   dynamic?: boolean,
    *   fixedEndpoint?: boolean,
    * }}
@@ -37,16 +36,14 @@ class Petal {
         xr: config.r,
         yr: -2 * config.r,
         endPointer: config.endPointer,
-        speed: config.speed,
-        c: config.c
+        pIncrement: config.pIncrement,
       }),
       new BezierCurve({
         beginPointer: config.beginPointer,
         xr: config.r,
         yr: config.r,
         endPointer: config.endPointer,
-        speed: config.speed,
-        c: config.c
+        pIncrement: config.pIncrement,
       })
     ]
   }
@@ -63,9 +60,9 @@ class Petal {
     ctx.fill();
     ctx.stroke();
 
-    let c1CenterP = GeometryTools.middot(b1.controlPoint1, b2.controlPoint1);
-    let cp1 = GeometryTools.middot(b1.controlPoint1, b1.controlPoint2);
-    let cp2 = GeometryTools.middot(b2.controlPoint1, b2.controlPoint2)
+    let c1CenterP = GeometryTools.middot(b1.controlPoint1.cur, b2.controlPoint1.cur);
+    let cp1 = GeometryTools.middot(b1.controlPoint1.cur, b1.controlPoint2.cur);
+    let cp2 = GeometryTools.middot(b2.controlPoint1.cur, b2.controlPoint2.cur)
     let cp = GeometryTools.middot(cp1, cp2)
 
     let p1 = cp
@@ -74,20 +71,19 @@ class Petal {
     ctx.beginPath();
     ctx.moveTo(b1.beginPointer.x, b1.beginPointer.y)
     ctx.quadraticCurveTo(c1CenterP.x, c1CenterP.y, p1.x, p1.y)
+
     ctx.moveTo(b1.beginPointer.x, b1.beginPointer.y)
     ctx.quadraticCurveTo(c1CenterP.x, c1CenterP.y, p2.x, p2.y)
+
     ctx.moveTo(b1.beginPointer.x, b1.beginPointer.y)
     ctx.quadraticCurveTo(c1CenterP.x, c1CenterP.y, p3.x, p3.y)
+
     ctx.stroke()
 
 
     if (this.config.dynamic === true) {
-      let ep = b1.endPointer;
-      if (!this.config.fixedEndpoint) {
-        ep = b1.endPointer_;
-      }
-      b1.refresh(ctx, true, false, ep);
-      b2.refresh(ctx, true, false, ep);
+      b1.transition(ctx, !this.config.fixedEndpoint, b1.endPointer.target);
+      b2.transition(ctx, !this.config.fixedEndpoint, b1.endPointer.target);
     }
   }
 }

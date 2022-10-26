@@ -17,8 +17,7 @@ class BezierCurveFlower {
    *   r?: number,
    *   x?: number,
    *   y?:number,
-   *   speed?: number,
-   *   c?: number,
+   *   pIncrement?: number,
    *   dynamic?: boolean,
    *   fixedEndpoint?: boolean,
    *   bg?: {
@@ -60,8 +59,7 @@ class BezierCurveFlower {
 
     // default values
     this.config = {
-      speed: 1,
-      c: 1,
+      pIncrement: 1,
       dynamic: true,
       fixedEndpoint: false,
       bg: {
@@ -120,8 +118,7 @@ class BezierCurveFlower {
           },
           r: this.petalR / 2,
           endPointer: this.petalEndPointers[len - i],
-          speed: this.config.speed,
-          c: this.config.c,
+          pIncrement: this.config.pIncrement,
           dynamic: this.config.dynamic,
           fixedEndpoint: this.config.fixedEndpoint
         });
@@ -141,8 +138,7 @@ class BezierCurveFlower {
           },
           r: this.leafR / 2,
           endPointer: this.leafPointers[len - 1 - i],
-          speed: this.config.speed,
-          c: this.config.c,
+          pIncrement: this.config.pIncrement,
           dynamic: this.config.dynamic,
           fixedEndpoint: this.config.fixedEndpoint
         });
@@ -159,9 +155,10 @@ class BezierCurveFlower {
           y: this.config.y
         },
         r: this.filigreeR,
-        speed: this.config.speed,
-        c: this.config.c,
-        ...this.config.filigree
+        pIncrement: this.config.pIncrement,
+        ...this.config.filigree,
+        fixedEndpoint: this.config.fixedEndpoint
+
       })
     )
     // this._debug && this.filigrees
@@ -178,11 +175,15 @@ class BezierCurveFlower {
     // 背景
     if (this.config.bg.enabled) {
       this.ctx.lineWidth = 1
+      let dots = []
+      for (let i = 0; i < this.leafs.length; i++) {
+        dots.push(this.leafs[i].bezierCurves[0].endPointer.cur)
+      }
       GeometryTools.drawByDots(
         {
           ctx: this.ctx,
           color: this.config.bg.color,
-          dots: this.leafPointers,
+          dots: dots,
           mode: this.config.bg.mode
         });
     }

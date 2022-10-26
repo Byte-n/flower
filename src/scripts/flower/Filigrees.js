@@ -11,12 +11,15 @@ class Filigrees {
    *   },
    *   r: number,
    *   amount: number,
-   *   speed: number,
+   *   pIncrement: number,
    *   c: number
    * }}
    */
   constructor(config) {
     this.config = config;
+    this.randomEndPointer = function (bc) {
+      return GeometryTools.Random.dot(bc._endPointer.x, bc._endPointer.y, bc.xr / 10)
+    }
     this.filigrees = []
     this.filigreePointers = GeometryTools.Circle.dots(config.beginPointer.x, config.beginPointer.y, config.r / 2, config.amount);
     let p;
@@ -28,7 +31,8 @@ class Filigrees {
           xr: config.r / 3,
           yr: (config.r / 5) * (Math.random() < 0.5 ? 1 : -2),
           endPointer: GeometryTools.Random.dot(p.x, p.y, config.r / 3),
-          speed: config.speed,
+          pIncrement: config.pIncrement,
+          randomEndPointer: this.randomEndPointer,
           c: config.c
         })
       )
@@ -39,18 +43,20 @@ class Filigrees {
   }
 
 
-  draw(ctx,color) {
+  draw(ctx, color) {
     ctx.beginPath();
 
     // 绘制花丝
     for (let i = 0; i < this.filigrees.length; i++) {
       let b1 = this.filigrees[i];
-      b1.refresh(ctx, true, false, b1.endPointer_)
+      if (!this.config.dynamic) {
+        b1.transition(ctx, !this.config.fixedEndpoint, b1.endPointer.target);//, true, false, ep
+      }
       ctx.moveTo(this.config.beginPointer.x, this.config.beginPointer.y);
       ctx.bezierCurveTo(
-        b1.controlPoint1.x, b1.controlPoint1.y,
-        b1.controlPoint2.x, b1.controlPoint2.y,
-        b1.endPointer.x, b1.endPointer.y,
+        b1.controlPoint1.cur.x, b1.controlPoint1.cur.y,
+        b1.controlPoint2.cur.x, b1.controlPoint2.cur.y,
+        b1.endPointer.cur.x, b1.endPointer.cur.y,
       );
     }
     ctx.moveTo(this.config.beginPointer.x, this.config.beginPointer.y);
@@ -62,11 +68,11 @@ class Filigrees {
     ctx.fillStyle = color
     for (let i = 0; i < this.filigrees.length; i++) {
       let b1 = this.filigrees[i];
-      ctx.moveTo(b1.endPointer.x, b1.endPointer.y);
+      ctx.moveTo(b1.endPointer.cur.x, b1.endPointer.cur.y);
       ctx.ellipse(
-        b1.endPointer.x, b1.endPointer.y,
+        b1.endPointer.cur.x, b1.endPointer.cur.y,
         this.config.r / 70, this.config.r / 40,
-        GeometryTools.getAngle(b1.beginPointer, b1.endPointer),
+        GeometryTools.getAngle(b1.beginPointer, b1.endPointer.cur),
         0, Math.PI * 2);
     }
     ctx.closePath();

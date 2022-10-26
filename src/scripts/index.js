@@ -3,8 +3,7 @@ import BezierCurveFlower from './flower/BezierCurveFlower'
 const config = {
   box: document.body,
   _debug: false,
-  speed: 1,
-  c: 1,
+  pIncrement: 1,
   dynamic: true,
   fixedEndpoint: false,
   bg: {
@@ -22,7 +21,7 @@ const config = {
   },
   leaf: {
     enabled: true,
-    amount: 13
+    amount: 15
   }
 }
 

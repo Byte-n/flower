@@ -580,25 +580,37 @@ export const GeometryTools = {
       );
     }
   },
-
   /**
-   * <br>oldP点向newP点步进speed个距离。如果两者之间，水平、垂直方向上，小于c，则对应方向上不会发生变化
-   * <br>@param oldDot  旧的点
-   * <br>@param newDot  新的点
-   * <br>@param speed 步进距离
+   * 计算source点向target点移动p进度的新点
+   * @param source{{x: number, y: number}}
+   * @param target{{x: number, y: number}}
+   * @param p{number} 介于[0,1]
+   * @return {{x: number, y: number}}
    */
-  moveDot(oldDot, newDot, speed) {
-    if (newDot.x > oldDot.x) {
-      oldDot.x += speed;
-    } else {
-      oldDot.x -= speed;
+  move(source, target, p) {
+    if (p === 1) {
+      return {...target};
     }
-    if (newDot.y > oldDot.y) {
-      oldDot.y += speed;
-    } else {
-      oldDot.y -= speed;
+    if (p === 0) {
+      return {...source};
     }
-    return {x: oldDot.x, y: oldDot.y};
+    // 获得角度, source到target的直线,
+    // 和 画板左上角坐标系圆点到(source.x - target.x, source.y - target.y)
+    // 是平行线
+    let dage = Math.atan2(source.x - target.x, source.y - target.y);
+    // 计算sin,cos
+    let sin = Math.sin(dage), cos = Math.cos(dage);
+
+    // 求出x,y之间的距离,求两点直线距离
+    let cx = Math.abs(target.x - source.x);
+    let cy = Math.abs(target.y - source.y);
+    // 两点之间的直线距离
+    let c = Math.sqrt((cx * cx) + (cy * cy));
+    let juli = c * p;
+    // 求出新点的距离
+    let x = source.x - (sin * juli);
+    let y = source.y - (cos * juli);
+    return {x, y};
   },
 
   /**

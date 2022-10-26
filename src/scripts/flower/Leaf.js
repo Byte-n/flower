@@ -14,8 +14,7 @@ class Leaf {
    *     y:number
    *   },
    *   r:number,
-   *   speed:number,
-   *   c:number,
+   *   pIncrement:number,
    *   dynamic?: boolean,
    *   fixedEndpoint?: boolean,
    * }}
@@ -37,9 +36,6 @@ class Leaf {
         y: bc.beginPointer.y + bc.yr * 0.45 + bc.yr * (Math.random() * 0.1)
       }
     }
-    this.randomEndPointer = function (bc) {
-      return bc.endPointers[~~(Math.random() * bc.endPointers.length)]
-    }
 
     Object.assign(this.config, config)
     this.bezierCurves = [
@@ -48,9 +44,7 @@ class Leaf {
         xr: config.r,
         yr: -2 * config.r,
         endPointer: config.endPointer,
-        speed: config.speed,
-        c: config.c,
-        randomEndPointer: this.randomEndPointer,
+        pIncrement: config.pIncrement,
         randomControlPointer1: this.randomControlPointer1,
         randomControlPointer2: this.randomControlPointer2,
         debug: true
@@ -60,9 +54,7 @@ class Leaf {
         xr: config.r,
         yr: config.r,
         endPointer: config.endPointer,
-        speed: config.speed,
-        c: config.c,
-        randomEndPointer: this.randomEndPointer,
+        pIncrement: config.pIncrement,
         randomControlPointer1: this.randomControlPointer1,
         randomControlPointer2: this.randomControlPointer2,
         debug: true
@@ -88,8 +80,8 @@ class Leaf {
 
     // 叶子纹路
     // 获取两个控制点，分别相对于两条三次贝塞尔曲线的控制点的中点
-    let c1 = GeometryTools.middot(this.bezierCurves[0].controlPoint1, this.bezierCurves[1].controlPoint1)
-    let c2 = GeometryTools.middot(this.bezierCurves[0].controlPoint2, this.bezierCurves[1].controlPoint2)
+    let c1 = GeometryTools.middot(this.bezierCurves[0].controlPoint1.cur, this.bezierCurves[1].controlPoint1.cur)
+    let c2 = GeometryTools.middot(this.bezierCurves[0].controlPoint2.cur, this.bezierCurves[1].controlPoint2.cur)
 
     /**
      * 路径数组
@@ -97,18 +89,18 @@ class Leaf {
      */
     let ps = []
     // 贝塞尔曲线1
-    let ps1 = GeometryTools.Bezier.dots(20,[this.bezierCurves[0].beginPointer, this.bezierCurves[0].controlPoint1,
-      this.bezierCurves[0].controlPoint2, this.bezierCurves[0].endPointer])
+    let ps1 = GeometryTools.Bezier.dots(20, [this.bezierCurves[0].beginPointer, this.bezierCurves[0].controlPoint1.cur,
+      this.bezierCurves[0].controlPoint2.cur, this.bezierCurves[0].endPointer.cur])
     // 贝塞尔曲线2
-    let ps2 = GeometryTools.Bezier.dots(20,[
-      this.bezierCurves[1].beginPointer, this.bezierCurves[1].controlPoint1,
-      this.bezierCurves[1].controlPoint2, this.bezierCurves[1].endPointer])
+    let ps2 = GeometryTools.Bezier.dots(20, [
+      this.bezierCurves[1].beginPointer, this.bezierCurves[1].controlPoint1.cur,
+      this.bezierCurves[1].controlPoint2.cur, this.bezierCurves[1].endPointer.cur])
 
     // 贝塞尔曲线3 中间那条
-    let ps3 = GeometryTools.Bezier.dots(40,[ this.bezierCurves[1].beginPointer, c1, c2, this.bezierCurves[1].endPointer]);
+    let ps3 = GeometryTools.Bezier.dots(40, [this.bezierCurves[1].beginPointer, c1, c2, this.bezierCurves[1].endPointer.cur]);
 
     ps.push(...ps1, ...ps2.reverse(), ...ps3, ...ps3.reverse())
-    GeometryTools.drawByDots({ctx: ctx, color: null, dots: ps, mode: null,beginPath:true})
+    GeometryTools.drawByDots({ctx: ctx, color: null, dots: ps, mode: null, beginPath: true})
     ps2.reverse();
     ps3.reverse();
 
@@ -127,12 +119,8 @@ class Leaf {
     ctx.stroke();
 
     if (this.config.dynamic === true) {
-      let ep = b1.endPointer;
-      if (!this.config.fixedEndpoint) {
-        ep = b1.endPointer_;
-      }
-      b1.refresh(ctx, true, false, ep);
-      b2.refresh(ctx, true, false, ep);
+      b1.transition(ctx, !this.config.fixedEndpoint, b1.endPointer.target);//, true, false, ep
+      b2.transition(ctx, !this.config.fixedEndpoint, b1.endPointer.target);//, true, false, ep
     }
   }
 }
