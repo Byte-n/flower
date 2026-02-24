@@ -1,0 +1,39 @@
+
+> flower@1.0.0 dev /workspace/project/flower
+> webpack-dev-server --open 
+
+[34mℹ[39m [90m｢wds｣[39m: Project is running at http://0.0.0.0:12000/
+[34mℹ[39m [90m｢wds｣[39m: webpack output is served from /
+[34mℹ[39m [90m｢wds｣[39m: Content not from webpack is served from /dist
+[34mℹ[39m [90m｢wds｣[39m: 404s will fallback to /index.html
+[34mℹ[39m [90m｢wdm｣[39m: Hash: 8db777995afa81c51a43
+Version: webpack 4.47.0
+Time: 428ms
+Built at: 02/24/2026 4:03:29 AM
+             Asset       Size           Chunks             Chunk Names
+      ./index.html   1.12 KiB                   [emitted]  
+./scripts/index.js    506 KiB  ./scripts/index  [emitted]  ./scripts/index
+      css/main.css  118 bytes                   [emitted]  
+ css/reset-min.css  841 bytes                   [emitted]  
+Entrypoint ./scripts/index = ./scripts/index.js
+[0] multi ./node_modules/.pnpm/webpack-dev-server@3.11.3_webpack-cli@3.3.12_webpack@4.47.0/node_modules/webpack-dev-server/client?http://0.0.0.0:12000 ./src/scripts/index.js 40 bytes {./scripts/index} [built]
+[./node_modules/.pnpm/ansi-html-community@0.0.8/node_modules/ansi-html-community/index.js] 4.16 KiB {./scripts/index} [built]
+[./node_modules/.pnpm/ansi-regex@2.1.1/node_modules/ansi-regex/index.js] 135 bytes {./scripts/index} [built]
+[./node_modules/.pnpm/html-entities@1.4.0/node_modules/html-entities/lib/index.js] 449 bytes {./scripts/index} [built]
+[./node_modules/.pnpm/strip-ansi@3.0.1/node_modules/strip-ansi/index.js] 161 bytes {./scripts/index} [built]
+[./node_modules/.pnpm/webpack-dev-server@3.11.3_webpack-cli@3.3.12_webpack@4.47.0/node_modules/webpack-dev-server/client/index.js?http://0.0.0.0:12000] ./node_modules/.pnpm/webpack-dev-server@3.11.3_webpack-cli@3.3.12_webpack@4.47.0/node_modules/webpack-dev-server/client?http://0.0.0.0:12000 4.29 KiB {./scripts/index} [built]
+[./node_modules/.pnpm/webpack-dev-server@3.11.3_webpack-cli@3.3.12_webpack@4.47.0/node_modules/webpack-dev-server/client/overlay.js] 3.52 KiB {./scripts/index} [built]
+[./node_modules/.pnpm/webpack-dev-server@3.11.3_webpack-cli@3.3.12_webpack@4.47.0/node_modules/webpack-dev-server/client/socket.js] 1.53 KiB {./scripts/index} [built]
+[./node_modules/.pnpm/webpack-dev-server@3.11.3_webpack-cli@3.3.12_webpack@4.47.0/node_modules/webpack-dev-server/client/utils/createSocketUrl.js] 2.91 KiB {./scripts/index} [built]
+[./node_modules/.pnpm/webpack-dev-server@3.11.3_webpack-cli@3.3.12_webpack@4.47.0/node_modules/webpack-dev-server/client/utils/log.js] 964 bytes {./scripts/index} [built]
+[./node_modules/.pnpm/webpack-dev-server@3.11.3_webpack-cli@3.3.12_webpack@4.47.0/node_modules/webpack-dev-server/client/utils/reloadApp.js] 1.59 KiB {./scripts/index} [built]
+[./node_modules/.pnpm/webpack-dev-server@3.11.3_webpack-cli@3.3.12_webpack@4.47.0/node_modules/webpack-dev-server/client/utils/sendMessage.js] 402 bytes {./scripts/index} [built]
+[./node_modules/.pnpm/webpack-dev-server@3.11.3_webpack-cli@3.3.12_webpack@4.47.0/node_modules/webpack/hot sync ^\.\/log$] ./node_modules/.pnpm/webpack-dev-server@3.11.3_webpack-cli@3.3.12_webpack@4.47.0/node_modules/webpack/hot sync nonrecursive ^\.\/log$ 170 bytes {./scripts/index} [built]
+[./src/scripts/flower/BezierCurveFlower.js] 7.31 KiB {./scripts/index} [built]
+[./src/scripts/index.js] 1.8 KiB {./scripts/index} [built]
+    + 67 hidden modules
+Child HtmlWebpackCompiler:
+     1 asset
+    Entrypoint HtmlWebpackPlugin_0 = __child-HtmlWebpackPlugin_0
+    [./node_modules/.pnpm/html-webpack-plugin@4.5.2_webpack@4.47.0/node_modules/html-webpack-plugin/lib/loader.js!./src/index.html] 1.4 KiB {HtmlWebpackPlugin_0} [built]
+[34mℹ[39m [90m｢wdm｣[39m: Compiled successfully.

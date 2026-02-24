@@ -31,12 +31,17 @@ window.onload = function () {
   t.start();
   config.canvas = t.canvas;
 
-  let flower = true, petal = true, leaf = true, filigree = true;
+  let flower = true, petal = true, leaf = true, filigree = true, bg = true;
   // document.getElementById('flower')
   //   .onchange = function (e) {
   //   flower = e.target.checked
   //   re();
   // }
+  document.getElementById('bg')
+    .onchange = function (e) {
+    bg = e.target.checked
+    re();
+  }
   document.getElementById('petal')
     .onchange = function (e) {
     petal = e.target.checked
@@ -53,6 +58,7 @@ window.onload = function () {
     re();
   }
   window.re = function (_debug) {
+    config.bg.enabled = bg
     config.leaf.enabled = leaf
     config.petal.enabled = petal
     config.filigree.enabled = filigree
